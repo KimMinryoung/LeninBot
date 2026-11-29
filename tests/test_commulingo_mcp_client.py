@@ -66,6 +66,7 @@ class CommuLingoMcpClient(unittest.TestCase):
     def tearDownClass(cls):
         cls.env.stop()
         cls.server.shutdown()
+        cls.server.server_close()
 
     def setUp(self):
         CALLS.clear()
