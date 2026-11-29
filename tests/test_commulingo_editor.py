@@ -380,6 +380,7 @@ class EditorTests(EditorCase):
             await kwargs['handler'](submission({
                 'status': 'ready', 'reason': 'The source supports the new term definition.',
                 'fields': {'term': {'ko': '검증 용어', 'en': 'Fixture term'},
+                           'blurb': {'ko': '검증 용어는 시험용 개념이다.', 'en': 'A fixture term is a test concept.'},
                            'definition': {'ko': '검증한 개념이다.', 'en': 'A documented concept.'},
                            'aliases': {'ko': [], 'en': []},
                            'period': {'start': [1921, 3]}},
@@ -439,6 +440,7 @@ class EditorTests(EditorCase):
             'citizenship':{'code':'france','label':{'ko':'프랑스','en':'France'}},
             'nationalOrigin':{'code':'france','label':{'ko':'프랑스','en':'France'}}}
         term_fields = {'term':{'ko':'검증 용어','en':'Fixture term'},
+            'blurb':{'ko':'검증 용어는 시험용 개념이다.','en':'A fixture term is a test concept.'},
             'definition':{'ko':'자료로 확인한 개념이다.','en':'A documented concept.'},
             'aliases':{'ko':[],'en':[]},'period':{'start':[1917],'end':[1921]},
             'category':_COMMULINGO_FIELD_SCHEMA['properties']['category']['enum'][0]}

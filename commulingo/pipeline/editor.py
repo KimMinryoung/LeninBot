@@ -16,6 +16,7 @@ from .diagnostics import prose_errors
 from .engine import Result
 from .evidence import compile_evidence, resolve_passages
 from .issues import commission, FACTS
+from commulingo.term_text import term_description_problem
 from .patches import canonical, changes, patch_hash, schema_for
 from .source_session import Sources
 from .editor_context import prose_budgets, work_status
@@ -103,6 +104,8 @@ class Editor:
         needed.update(field_schema.get('required',[]))
         if 'activities' in needed:
             needed.update({'bio', 'career'})
+        if job['kind']=='term' and 'definition' in needed and 'blurb' in field_schema['properties']:
+            needed.add('blurb')  # one description: blurb + definition (commulingo/term_text.py)
         if '*' in needed:
             needed = set(field_schema['properties']) - {'aliasEdits', 'careerEdits', 'sceneEdits'}
             needed.update(saved_fields)
@@ -117,11 +120,19 @@ class Editor:
         box = {}
         error_kind = checkpoint.get('error_kind', '')
         last_error = author.author_error(checkpoint.get('error', '') or '')
+        def evidenced(fields):
+            # The term store asks no definition evidence of an update that sends
+            # the blurb (frontend term-editorial-service.js); neither does this.
+            needs = set(fields) & factual
+            if job['kind'] == 'term' and job['action'] == 'update' and 'blurb' in fields:
+                needs.discard('definition')
+            return needs
+
         def pending_evidence(args):
             fields = deepcopy(args.get('fields') or {})
             if job['kind'] == 'term':
                 drop_unchanged_term_facts(fields, current or {}, job['action'])
-            return (set(fields) & factual) - {c['field'] for c in args.get('claims') or []}
+            return evidenced(fields) - {c['field'] for c in args.get('claims') or []}
 
         def missing_parts(args):
             return author.missing(args, factual_fields=pending_evidence(args))
@@ -192,6 +203,10 @@ class Editor:
                 problem = prose_errors(fields, passage_labels=session.passages.shown)
                 if problem:
                     problems.append(problem)
+                if job['kind']=='term':
+                    problem = term_description_problem(fields, current if job['action']=='update' else None)
+                    if problem:
+                        problems.append(problem)
                 try:
                     claims = resolve_passages(value.get('claims') or [], session.passages, session.sources,
                                               draft_paths=True)
@@ -206,7 +221,7 @@ class Editor:
                 extras = {c['field'] for c in claims} - set(fields)
                 if extras:
                     problems.append('claims must support fields in this patch: ' + ', '.join(sorted(extras)))
-                missing = (set(fields) & factual) - {c['field'] for c in claims}
+                missing = evidenced(fields) - {c['field'] for c in claims}
                 if missing:
                     if error_kind != 'passages':
                         error_kind = 'missing_evidence'
@@ -347,7 +362,7 @@ class Editor:
 
         focused_current = {k:v for k,v in (current or {}).items()
                            if k in needed | {'id','revision','name','term','evidence','notes','sections'}}
-        background_fields = ({'definition','original','aliases','period'}
+        background_fields = ({'blurb','definition','original','aliases','period'}
                              if job['kind']=='term' else
                              {'givenName','familyName','cyrillic','years','epithet','bio','activities'})
         surrounding_context = {k:v for k,v in (current or {}).items()

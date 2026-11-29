@@ -38,6 +38,10 @@ that changes how a fact should be read.
 Use card definitions/biographies for concise explanation and body/sections for depth. Do not
 expand to a character target. Preserve existing information and complete replacement lists.
 For terms, explain meaning, historical context, distinctions or examples only as commissioned.
+A term's card description is two fields read as one: blurb, a single sentence saying what the
+thing is, and definition, the summary after it that never repeats the blurb's sentence. Writing
+or rewriting the description means sending both; their shared ceiling and the blurb's own limits
+are in the field schema.
 Aliases drive automatic links. An alias names only its own entry (its own name, a variant
 spelling, abbreviation or transliteration), never a common noun or generic institution name
 that another country or context also uses (최고사령부, 국방위원회, 제2공화국, 6조, 집단농장);
@@ -78,7 +82,7 @@ translation and save errors must be repaired from saved research, not a new inve
 If the paid budget is exhausted, use saved/free sources and defer unsupported claims explicitly.
 Collect claims keyed to the fields a later author should change: bio/years/citizenship/
 nationalOrigin/moment for a person, body for a person section, definition/body/period
-for a term (the period's years are its claim). Other supported fields may carry their own claims.
+for a term (the period's years are its claim; definition claims also support the blurb). Other supported fields may carry their own claims.
 Claim field names must be actual writable fields, never commissioned topic names. For terms,
 history, distinctions and examples belong to body claims; definition claims cannot substitute
 for body evidence. For people, use bio rather than a topic such as basics.

@@ -19,6 +19,7 @@ imports the same rules so the two never drift.
 """
 from __future__ import annotations
 from commulingo.periods import career_period_text, period_text
+from commulingo.term_text import term_description
 
 import logging
 import re
@@ -225,7 +226,8 @@ def term_state(fields: dict) -> dict:
     return {"term": {"ko": _text(fields.get("term"), "ko"), "en": _text(fields.get("term"), "en")},
             "aliases": (aliases.get("ko") or []) + (aliases.get("en") or []) if isinstance(aliases, dict) else aliases,
             "parent_term": fields.get("parentId"),
-            "definition": {"ko": joined(fields.get("definition"), "ko"), "en": joined(fields.get("definition"), "en")},
+            # The whole description: blurb + definition (commulingo/term_text.py).
+            "definition": term_description(fields),
             "period": _term_period_label(period),
             "body_ko": joined(fields.get("body"), "ko")[:1500], "body_en": joined(fields.get("body"), "en")[:800]}
 

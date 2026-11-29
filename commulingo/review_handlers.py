@@ -2,6 +2,7 @@
 reviewer (retired 2026-10-05) and the review session the agent worker runs for the frontend pipeline."""
 import re
 
+from commulingo.term_text import merged_description, term_description
 from commulingo.review_policy import (
     DECISION_TOOL, validate_decision, external_url, review_source, resolve_review_checks,
 )
@@ -18,6 +19,12 @@ def review_risks(row, current):
     if row['target_type'] == 'person_section':
         before = next((s for s in before.get('sections', []) if s['slug'] == fields.get('slug')), {})
         checked_fields = ['body']
+    if row['target_type'] == 'term':
+        # The description is blurb + definition, compared as one text: moving
+        # the first sentence into the blurb is no deletion.
+        touched = any(k in fields for k in ('blurb', 'definition'))
+        before = {**before, 'definition': term_description(before)}
+        fields = {**fields, **({'definition': term_description(merged_description(fields, current))} if touched else {})}
     for field in checked_fields:
         for lang in ('ko','en'):
             old = (before.get(field) or {}).get(lang) or ''

@@ -142,8 +142,11 @@ Content rules:
   alias that breaks these rules.
 - Glossary terms (`target_type='term'`, /commulingo/terms) cover concepts, doctrines,
   policies, and period vocabulary — never a person, a single event, or an institution that
-  has its own office page. `definition` is one card paragraph (2-3 sentences, both
-  languages); depth goes in `body` (markdown). `aliases` are the exact strings prose uses
+  has its own office page. The card description is `blurb` (one sentence saying what the
+  thing is, at most __BLURB_KO__ Korean / __BLURB_EN__ English characters, no question) plus
+  `definition` (the 1-2 sentences after it, never repeating the blurb); write or rewrite them
+  together, both languages, within __DEFINITION_KO__ / __DEFINITION_EN__ characters for the
+  two combined. Depth goes in `body` (markdown). `aliases` are the exact strings prose uses
   and drive site-wide auto-linking: include variant spellings, NEVER a string that is also
   an ordinary everyday word or a generic institution name another country also uses
   (최고사령부, 국방위원회, 제2공화국, 6조, 집단농장 — the database refuses these; the same

@@ -1,8 +1,13 @@
 """Concrete editorial defects: empty values and explicit requests. Quotas and missing provenance never commission new prose."""
+from commulingo.term_text import term_description
+
 from .bundles import work_topics
 
 PERSON = {'basics': ('years', 'epithet', 'activities', 'career'), 'bio': ('bio',),
           'nationality': ('citizenship', 'nationalOrigin'), 'moment': ('moment',)}
+# A term's description is blurb + definition (commulingo/term_text.py): it
+# counts as missing only when the two together are empty in a language, and
+# the editor opens the blurb wherever the definition is commissioned.
 TERM = {'definition': ('definition',), 'history': ('body',)}
 FACTS = {'person': {'bio','years','moment','citizenship','nationalOrigin'},
          'term': {'definition','body','period'}}
@@ -29,7 +34,7 @@ def commission(job, current):
             continue
         fields = (PERSON if job['kind']=='person' else TERM).get(topic, ())
         for field in fields:
-            value = current.get(field)
+            value = term_description(current) if job['kind']=='term' and field=='definition' else current.get(field)
             missing = not value
             if isinstance(value, dict):
                 text = value.get('label', value)

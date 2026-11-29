@@ -7,7 +7,8 @@ so re-runs are idempotent and full passes can expire vanished rows):
   commulingo:office:<id>         Role       title_ko (office lineage, e.g. 국가보안 기관)
   commulingo:event:<id>          Incident   title_ko, summary_ko, period_label
   commulingo:location:<slug>     Location   event map pins (label.ko / label.en)
-  commulingo:term:<id>           Concept    term_ko, aliases term_en/original/term_aliases
+  commulingo:term:<id>           Concept    term_ko, aliases term_en/original/term_aliases,
+                                            summary = period + blurb + definition
 
   Person→Role       Affiliation   primary activity officeId, office_rows (valid_at/invalid_at)
   Person→Concept    Reference     person_term
@@ -33,6 +34,7 @@ carrying the old id is merged into the canonical one.
 from __future__ import annotations
 from commulingo.fate import fate_label
 from commulingo.periods import format_period
+from commulingo.term_text import row_description
 
 import json
 import logging
@@ -169,7 +171,10 @@ def term_side(t: dict, aliases: list[str]) -> dict:
     name = _clean(t.get("term_ko")) or _clean(t.get("term_en")) or t["id"]
     alias_list = [a for a in [_clean(t.get("term_en")), _clean(t.get("original")), *aliases] if a and a != name]
     period = _clean(t.get("period_label"))
-    summary = _truncate(((period + ". ") if period else "") + _clean(t.get("definition_ko") or t.get("definition_en")))
+    # The description is blurb + definition (frontend migration 390): since the
+    # first sentence moved into the blurb, definition alone misses it.
+    description = row_description(t, "ko") or row_description(t, "en")
+    summary = _truncate(((period + ". ") if period else "") + _clean(description))
     return {
         "name": name, "type": "Concept", "external_id": ext_id("term", t["id"]),
         "aliases": alias_list, "summary": summary,

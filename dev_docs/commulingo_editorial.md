@@ -41,6 +41,16 @@ section_save는 최상위 expected_revision이 필수다. 충돌한 revision을 
 Python도 같은 파일을 읽으며 테스트에서는 `COMMULINGO_PERSON_CONTRACT`로 바꿀 수 있다.
 미확정 fate는 빈 kind와 한영 유보 라벨을 사용한다.
 
+용어 설명은 `blurb`(무엇인지 말하는 한 문장)와 `definition`(그 뒤의 요약, blurb 문장을 되풀이하지 않음)
+두 칸이다(frontend 마이그레이션 390, 2026-11-29). 전체 설명은 blurb + ' ' + definition이며, leninbot에서
+둘을 잇고 blurb를 검사하는 곳은 `commulingo/term_text.py` 하나다(frontend `term-blurb.js`·`event-blurb.js`
+`blurbProblem`의 거울). blurb는 한 줄·한 문장·의문문 아님·한국어 100자/영어 220자, 두 언어 모두 또는 둘 다 비움이고,
+400/900자 상한은 둘을 합친 길이에 적용된다. 저장소는 blurb 없이 definition에 전체가 든 용어도 받지만,
+leninbot 작성자(직접 도구 `_run_edit`, 파이프라인 editor)는 설명을 쓰거나 고칠 때 blurb를 남기고
+definition에 blurb 문장을 되풀이하지 않아야 하며, 제출 전에 `term_description_problem`으로 이를 검사한다.
+신규 용어 도구는 blurb를 필수로 받는다. blurb를 보내는 수정에는 definition 근거가 필요 없다(저장소와 같음).
+KG 요약·Jev 용어 분류·검토 위험(대규모 축약)은 합친 설명을 본다.
+
 인물 도구의 evidence·expectedRevision·reviewFlags는 fields 안에, citations는 최상위에 둔다.
 절 저장은 evidence·expected_revision을 최상위로 받는다. evidence.source_id의 S1은 citations[0],
 S2는 citations[1]이다. Python은 이를 원래 출처 문자열로 변환하며 source와 충돌하면 거절한다.

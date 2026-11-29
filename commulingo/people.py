@@ -43,6 +43,7 @@ from tool_gateway.results import ToolFailure
 from commulingo.periods import PERIOD_SCHEMA, period_columns
 from commulingo.person_service import call_person_service
 from commulingo.reads import reads as _reads
+from commulingo.term_text import BLURB_MAX, DESCRIPTION_MAX, TERM_BLURB_GUIDE, term_description_problem
 
 logger = logging.getLogger(__name__)
 
@@ -228,9 +229,13 @@ _HISTORY_EVENT_SECTION_PATCH_KEYS = frozenset({"heading", "body", "after"})
 # 2026-11-27): a fact about the dates goes in the body. A term written without
 # a category shows up on the glossary as 'Uncategorized', so it is required on
 # create rather than backfilled later by hand.
+#
+# The description is `blurb` (one sentence: what the thing is) + `definition`
+# (the summary after it, never repeating the blurb), frontend migration 390;
+# commulingo/term_text.py joins and checks them.
 _TERM_PATCH_KEYS = frozenset({
     "id", "sortOrder", "term", "original", "period",
-    "category", "region", "definition", "body", "aliases", "people", "events", "sources",
+    "category", "region", "blurb", "definition", "body", "aliases", "people", "events", "sources",
     "parentId", "expectedRevision", "evidence",
 })
 
@@ -1305,8 +1310,12 @@ def _run_edit(target_type: str, action: str, target_id: str, patch: dict,
         # Local prose checks first: a write they reject must not pay for a
         # classification on every repair retry.
         prose = {k:v for k,v in patch.items() if k not in {'evidence','sources'}}
+        current = (_reads.term_editorial(target_id) if action == 'update'
+                   and any(k in patch for k in ('blurb', 'definition')) else None)
+        description = term_description_problem(patch, current)
         problems = [p for p in (_em_dash_problem(prose),_script_leak_problem(prose),
-            "Error: use 조선민주주의인민공화국 or 조선" if _contains_north_korea(prose) else None) if p]
+            "Error: use 조선민주주의인민공화국 or 조선" if _contains_north_korea(prose) else None,
+            f"Error: {description}" if description else None) if p]
         if problems:
             return '; '.join(problems)
     if target_type=='term' and action=='create' and not patch.get('category'):
@@ -1459,7 +1468,9 @@ FIELD_LIMITS: dict[str, tuple[int, int]] = {
     # corpus on 2026-08-08, 1,072 notes: ko p50 58 / en p50 140 — the typical note
     # is nowhere near either number.)
     "event_note": (110, 250),
-    "definition": (400, 900),
+    # blurb + ' ' + definition together (commulingo/term_text.py).
+    "definition": (DESCRIPTION_MAX["ko"], DESCRIPTION_MAX["en"]),
+    "blurb": (BLURB_MAX["ko"], BLURB_MAX["en"]),
     # A section body is the one long-form field, and it was the one field left
     # out of this table: no maxLength on the tool schema, no save-time check,
     # only a character band written into the maintainer prompt. This ceiling is
@@ -1741,11 +1752,13 @@ _COMMULINGO_FIELD_SCHEMA = {
                 "terms). One nesting level: a parent cannot have a parent. null detaches."
             ),
         },
+        "blurb": _capped_bilingual_schema("blurb", " term: " + TERM_BLURB_GUIDE),
         "definition": _capped_bilingual_schema(
             "definition",
-            " term: the card paragraph, 2-3 sentences"
-            f" (~{DENSE_SENTENCE_CHARS[0]} Korean characters each); a third fits only if"
-            " the first two are tight. Qualifications and historiography go to body.",
+            " The ceiling counts blurb + definition together."
+            " term: the card paragraph after the blurb, 1-2 sentences"
+            f" (~{DENSE_SENTENCE_CHARS[0]} Korean characters each) that do not repeat it."
+            " Qualifications and historiography go to body.",
         ),
         # Terms accept null at the write boundary to mean "clear the body"; the
         # schema declaring only "object" made the model discover that by failing
@@ -2163,7 +2176,7 @@ _PERSON_NARROW_KEYS = (
 )
 _TERM_NARROW_KEYS = (
     "sortOrder", "term", "original", "period",
-    "category", "definition", "body", "aliases", "people", "events", "parentId", "evidence", "expectedRevision",
+    "category", "blurb", "definition", "body", "aliases", "people", "events", "parentId", "evidence", "expectedRevision",
 )
 # Create fills the card's source list from the top-level citations. An update
 # is usually partial, so it must leave the stored list alone unless the caller
@@ -2474,7 +2487,7 @@ def _term_write_tool(name: str, action: str) -> dict:
                 "fields": _narrow_fields_schema(
                     tuple(k for k in _TERM_NARROW_KEYS if k != "category") if creating else _TERM_UPDATE_NARROW_KEYS,
                     # category is assigned by the runner (commulingo_classify); the model never sees it on create
-                    required=("term", "definition", "aliases", "period") if creating else (),
+                    required=("term", "blurb", "definition", "aliases", "period") if creating else (),
                 ),
                 "citations": _CITATIONS_SCHEMA,
                 "confidence": {"type": "number", "minimum": 0, "maximum": 1},
