@@ -50,6 +50,8 @@ leninbot 작성자(직접 도구 `_run_edit`, 파이프라인 editor)는 설명�
 definition에 blurb 문장을 되풀이하지 않아야 하며, 제출 전에 `term_description_problem`으로 이를 검사한다.
 신규 용어 도구는 blurb를 필수로 받는다. blurb를 보내는 수정에는 definition 근거가 필요 없다(저장소와 같음).
 KG 요약·Jev 용어 분류·검토 위험(대규모 축약)은 합친 설명을 본다.
+파이프라인 editor의 `prose_budgets`도 합친 상한을 나눈다: definition 몫은 상한에서 저장된 blurb 길이(없으면 blurb 상한)와
+이음 공백을 뺀 값이고, blurb는 자기 상한(100/220)을 받는다.
 
 인물 도구의 evidence·expectedRevision·reviewFlags는 fields 안에, citations는 최상위에 둔다.
 절 저장은 evidence·expected_revision을 최상위로 받는다. evidence.source_id의 S1은 citations[0],

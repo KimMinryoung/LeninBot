@@ -61,3 +61,14 @@ class DecisionTests(HermeticAsyncCase):
     def test_prose_budget_is_not_a_minimum(self):
         budgets = prose_budgets({'properties':{'bio':{'properties':{'ko':{'maxLength':500}}}}})
         self.assertEqual(budgets['bio']['ko'],{'draft_target':400,'hard_limit':500})
+
+    def test_term_budgets_share_the_description_cap(self):
+        from commulingo.people import COMMULINGO_TERM_UPDATE_TOOL
+        schema = COMMULINGO_TERM_UPDATE_TOOL['input_schema']['properties']['fields']
+        fresh = prose_budgets(schema, {'blurb': {'ko': '', 'en': ''}})
+        self.assertEqual(fresh['definition']['ko'], {'draft_target': 239, 'hard_limit': 299})
+        self.assertEqual(fresh['definition']['en'], {'draft_target': 543, 'hard_limit': 679})
+        self.assertEqual(fresh['blurb']['ko'], {'draft_target': 80, 'hard_limit': 100})
+        kept = prose_budgets(schema, {'blurb': {'ko': '가' * 30, 'en': 'a' * 80}})
+        self.assertEqual(kept['definition']['ko']['hard_limit'], 369)
+        self.assertEqual(kept['definition']['en']['hard_limit'], 819)

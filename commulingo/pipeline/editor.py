@@ -399,7 +399,7 @@ class Editor:
                   + stage_evidence({'job':{k:job[k] for k in ('id','kind','action','target')},
                       'current':focused_current,'issues':issues,
                       'surrounding_context':surrounding_context,'work_status':initial_status,
-                      'prose_budgets':prose_budgets(focused_fields),
+                      'prose_budgets':prose_budgets(focused_fields, current),
                       'original_proposal':(job.get('payload') or {}).get('original_proposal'),
                       'source_cache':session.context(),'saved_draft':author.view(),
                       'previous_patch':previous_patch if not author.draft else None,'review_feedback':previous_review}))
