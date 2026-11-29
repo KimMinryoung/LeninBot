@@ -84,7 +84,10 @@ class EfficiencyTests(unittest.IsolatedAsyncioTestCase):
         from llm.claude_loop import chat_with_tools
         async def cancelled(*args, **kwargs): raise asyncio.CancelledError()
         tracker={}
-        with patch('llm.claude_loop.execute_tools_batch',side_effect=cancelled), patch('llm.agent_loop.record_llm_call'):
+        # _today_spend: the real lookup starts a daemon thread that calls the LLM proxy and can
+        # land in a later test's no_external_io window; None is the cold-cache fail-open value.
+        with patch('llm.claude_loop.execute_tools_batch',side_effect=cancelled), patch('llm.agent_loop.record_llm_call'), \
+                patch('llm.gateway._today_spend', return_value=None):
             with self.assertRaises(asyncio.CancelledError):
                 await chat_with_tools([{'role':'user','content':'test'}],
                     client=FakeClient([_response([_tool_use_block('t1','echo')],stop_reason='tool_use')]),

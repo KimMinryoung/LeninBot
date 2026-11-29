@@ -16,7 +16,10 @@ class ReviewContinuation(unittest.IsolatedAsyncioTestCase):
             executed.extend(batch)
             return [(tid, name, value, 'review recorded', False) for tid, name, value in batch]
         tracker = {}
-        with patch('llm.claude_loop.execute_tools_batch', side_effect=execute), patch('llm.agent_loop.record_llm_call'):
+        # _today_spend: the real lookup starts a daemon thread that calls the LLM proxy and can
+        # land in a later test's no_external_io window; None is the cold-cache fail-open value.
+        with patch('llm.claude_loop.execute_tools_batch', side_effect=execute), patch('llm.agent_loop.record_llm_call'), \
+                patch('llm.gateway._today_spend', return_value=None):
             result = await chat_with_tools(
                 [{'role': 'user', 'content': 'Review the existing proposal and fetched evidence.'}],
                 client=client, model='deepseek-v4-pro', tools=TOOLS, tool_handlers={},
