@@ -14493,6 +14493,45 @@
           1826
         ]
       ]
+    },
+    {
+      "id": "russian-zemlya-i-volya",
+      "kind": "party",
+      "label": {
+        "ko": "토지와 자유 (1876)",
+        "en": "Land and Liberty (1876)"
+      },
+      "countryCode": "russia",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or organizational activity in the Land and Liberty (Zemlya i Volya) society of 1876–1879. Not the 1861–1864 society of the same name. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1876,
+          1879
+        ]
+      ],
+      "termIds": [
+        "zemlya-i-volya-1876"
+      ]
+    },
+    {
+      "id": "russian-league-of-struggle",
+      "kind": "force",
+      "label": {
+        "ko": "노동계급해방투쟁동맹",
+        "en": "League of Struggle for the Emancipation of the Working Class"
+      },
+      "countryCode": "russia",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or organizational activity in the St Petersburg League of Struggle for the Emancipation of the Working Class (1895–1900). Not the separate Kiev, Moscow or Yekaterinoslav leagues of the same name. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1895,
+          1900
+        ]
+      ]
     }
   ],
   "legacy": {
