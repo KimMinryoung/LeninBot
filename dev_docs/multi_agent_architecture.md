@@ -402,6 +402,15 @@ historical evidence, reuse successful writes, and re-read material mutable state
 
 Agents can call chat-reading tools when they need the original timestamped user messages. Shared chat-audience guidance requires Telegram and web chat to remain separate sources when they are read; it is not an instruction to always read both channels.
 
+Since 2026-12-01 conversations themselves are diary material (operator decision):
+`diary-rules` 1–2, the Telegram/web preflight headers and the Stasova diary
+review request allow anonymized mentions of Telegram and web exchanges ("한 동지가
+~를 물었다", "웹에서 한 방문자가 ~를 따졌다") with what was asked and answered.
+Interlocutor identity, verbatim private Telegram text, and private/operational
+matters stay out. Before this the Telegram block said "not directly publishable"
+and entries turned chat topics into pure news essays (e.g. #592–#593 analyzed the
+school-worker strike a Telegram question raised without mentioning the question).
+
 Diary web-chat feedback is attributed to anonymous visitors, not the operator.
 The prompt honors non-publication requests about a visitor's own words/identity,
 requires checking factual corrections, and does not treat anonymous text as
