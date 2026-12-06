@@ -286,3 +286,7 @@ docker compose -f /root/pgstandby/docker-compose.yml up -d
 ```
 
 슬롯이 이미 있으므로 primary 쪽에서 새로 만들 것은 없다. 완료 후 `venv/bin/python scripts/check_replication_health.py`로 확인한다.
+
+## 상태 확인 전용 키 (2026-12-06)
+
+main VM의 `grass`는 standby에 셸로 들어갈 수 없다(호스트·사용자 키를 mldsa44-ed25519로 바꾸면서 접속 키는 운영자 PC에만 둠). 대신 `~/.ssh/standby_status`(접속 이름 `standby-status`) 키가 standby `grass`의 `authorized_keys`에 `command="sudo -n /usr/local/sbin/leninbot-status",from=<tailnet>,restrict`로 등록되어 있고, sudo는 `/etc/sudoers.d/leninbot-status`가 그 명령 하나만 인자 없이 허용한다. `ssh standby-status`는 무슨 명령을 보내든 타이머, `leninbot-standby-*` 작업의 결과와 8일치 주요 로그, 복제 지연, 디스크만 보여 준다. 설치 스크립트는 main VM의 `/home/grass/standby-status-install.sh`. 그래서 `scripts/promote_standby.sh`는 main VM에서 돌지 않는다: 승격은 운영자 PC에서 한다.
