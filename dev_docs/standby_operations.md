@@ -171,7 +171,7 @@ sudo systemctl stop leninbot-replication-health.timer      # 스탠바이가 없
 
 몇 시간짜리 작업이다. **스탠바이가 줄이는 것은 복구 시간이 아니라 데이터 손실이다.**
 
-> ⚠️ **사전에 해둘 것**: B에서 SSH가 안 되면 Hetzner Console이 유일한 진입로인데, 메인 VM은 SSH 키로 생성해 **root 비밀번호가 없어 콘솔 로그인이 안 된다**(22번도 방화벽으로 닫혀 있다). Console → Rescue → Reset root password를 **장애 전에** 해둘 것. 정작 필요할 때는 이 조작조차 못 할 수 있다.
+> **콘솔 로그인**: 두 VM 모두 Hetzner Console에 grass + 비밀번호로 로그인된다(2026-12-06 확인). SSH 키는 콘솔에서 통하지 않는다.
 
 ### 승격 스크립트가 둘인 이유
 
