@@ -34,7 +34,7 @@
 | `tool_gateway.md` | runtime tool visibility, dispatch, security/audit facade |
 | `security_gateway.md` | 실행 시점 인자 검증·권한·rate limit·idempotency·감사 |
 | `web_research.md` | 검색·Extract 전용 게이트웨이, 키 격리, 공용 일일 예산과 사용량 집계 |
-| `llm_call_registry.md` | 원샷 호출 등록과 실행 정책·핫리로드 |
+| `llm_call_registry.md` | 원샷 호출 등록과 실행 정책·핫리로드, 일회성 스크립트용 `llm.adhoc`·`scripts/llm-ask` |
 | `jev_system_one_adoption.md` | Jev 분류·인용 판정, 장애 정책, 라우팅·KG 적용 범위와 평가 한계 |
 | `mcp_gateway.md` | Codex/Claude Code 같은 개발용 MCP client에 노출하는 읽기 중심 gateway |
 | `agent_worker.md` | 다른 서비스(frontend CommuLingo 파이프라인)가 조사·작성·검토를 맡기는 일꾼 MCP와 실행기 |

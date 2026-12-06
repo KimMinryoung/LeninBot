@@ -331,6 +331,8 @@ moonshot/openai 키 credential을 주석 처리했다. **이제 실키는 leninb
 
 ## Seam 밖에 남은 호출
 
+새 일회성 스크립트는 seam 안에서 돈다: `llm.adhoc`이 registry executor를 거쳐 프록시로 나가므로 credential을 넘길 필요가 없다([llm_call_registry.md](llm_call_registry.md)의 "일회성 스크립트"). 아래는 그 이전에 만든 예외다.
+
 - **수동 maintenance/일회성 스크립트** —
   `scripts/classify_untyped_entities.py`, `skills/kg-maintenance/scripts/*`는 운영 상주
   서비스가 아니며 operator가 명시적으로 provider credential을 전달해 실행하는 경로다.
