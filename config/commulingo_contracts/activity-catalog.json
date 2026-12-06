@@ -14532,6 +14532,381 @@
           1900
         ]
       ]
+    },
+    {
+      "id": "party-french-udsr",
+      "kind": "party",
+      "label": {
+        "ko": "민주사회주의저항연합",
+        "en": "Democratic and Socialist Union of the Resistance (UDSR)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Union démocratique et socialiste de la Résistance founded in 1945 from Resistance movements (led by René Pleven, then from 1953 by François Mitterrand), including its UDSR-RDA parliamentary period, until it dissolved in 1964. Electoral alliance in the RGR alone does not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1945,
+          1964
+        ]
+      ],
+      "termIds": [
+        "democratic-and-socialist-union-of-the-resistance"
+      ]
+    },
+    {
+      "id": "party-french-prl",
+      "kind": "party",
+      "label": {
+        "ko": "자유공화당 (프랑스)",
+        "en": "Republican Party of Liberty (PRL)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Parti républicain de la liberté founded in December 1945 by Joseph Laniel and others, until it merged into the National Centre of Independents and Peasants in 1951. NOT the Turkish Free Republican Party. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1945,
+          1951
+        ]
+      ],
+      "termIds": [
+        "republican-party-of-liberty-france"
+      ]
+    },
+    {
+      "id": "party-french-cnip",
+      "kind": "party",
+      "label": {
+        "ko": "국민독립농민센터",
+        "en": "National Centre of Independents and Peasants (CNIP)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Centre national des indépendants founded in January 1949 by Roger Duchet and others, called the Centre national des indépendants et paysans (CNIP) from 1951 when the peasant party and the PRL joined it. The Independent Republicans of Giscard d'Estaing who left it in 1962 belong to party-french-pr-dl. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1949,
+          null
+        ]
+      ],
+      "termIds": [
+        "national-centre-of-independents-and-peasants"
+      ]
+    },
+    {
+      "id": "party-french-unr-udr",
+      "kind": "party",
+      "label": {
+        "ko": "신공화국연합·공화국민주연합",
+        "en": "Union for the New Republic / Union of Democrats for the Republic (UNR/UDR)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, candidacy for or office in the Gaullist Union pour la nouvelle République founded in October 1958, which became the UNR-UDT in 1962, the Union des démocrates pour la Ve République in 1967 and the Union des démocrates pour la République (UDR) in 1968, until Jacques Chirac refounded it as the Rally for the Republic in December 1976. NOT de Gaulle's RPF of 1947–1955 (party-french-rpf) nor the Social Republicans of 1954–1958. Serving in a Gaullist government or being apparenté to its group alone does not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1958,
+          1976
+        ]
+      ],
+      "termIds": [
+        "union-of-democrats-for-the-republic"
+      ]
+    },
+    {
+      "id": "party-french-rpr",
+      "kind": "party",
+      "label": {
+        "ko": "공화국연합",
+        "en": "Rally for the Republic (RPR)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, candidacy for or office in the Rassemblement pour la République founded by Jacques Chirac in December 1976 out of the UDR, until it merged into the Union for a Popular Movement in 2002. NOT the RPF of 1947–1955. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1976,
+          2002
+        ]
+      ],
+      "termIds": [
+        "rally-for-the-republic"
+      ]
+    },
+    {
+      "id": "party-french-ump-lr",
+      "kind": "party",
+      "label": {
+        "ko": "대중운동연합·공화당 (프랑스)",
+        "en": "Union for a Popular Movement / The Republicans (UMP/LR)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the party founded in April 2002 as the Union pour la majorité présidentielle, named the Union pour un mouvement populaire (UMP) from November 2002 and Les Républicains (LR) from May 2015. Voting for its candidates or sitting with its group as apparenté alone does not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          2002,
+          null
+        ]
+      ],
+      "termIds": [
+        "the-republicans-france"
+      ]
+    },
+    {
+      "id": "party-french-centre-democrate",
+      "kind": "party",
+      "label": {
+        "ko": "민주중도 (프랑스)",
+        "en": "Democratic Centre (CD, France)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, candidacy for or office in Jean Lecanuet's Centre démocrate founded in 1966, which the MRP joined, until it merged with the CDP into the Centre of Social Democrats in 1976. NOT the Greek Centre Union. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1966,
+          1976
+        ]
+      ],
+      "termIds": [
+        "democratic-centre-france"
+      ]
+    },
+    {
+      "id": "party-french-cds",
+      "kind": "party",
+      "label": {
+        "ko": "사회민주중도·민주세력",
+        "en": "Centre of Social Democrats / Democratic Force (CDS/FD)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Centre des démocrates sociaux founded in May 1976 from the Centre démocrate and the CDP, and in Force démocrate, formed when it merged with the Social Democratic Party in November 1995, until Force démocrate dissolved into the unified UDF in 1998. Membership of the UDF confederation alone belongs to party-french-udf. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1976,
+          1998
+        ]
+      ],
+      "termIds": [
+        "centre-of-social-democrats-france"
+      ]
+    },
+    {
+      "id": "party-french-udf",
+      "kind": "party",
+      "label": {
+        "ko": "프랑스민주연합",
+        "en": "Union for French Democracy (UDF)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, candidacy for or office in the Union pour la démocratie française itself, the centre-right confederation founded in February 1978 to support Valéry Giscard d'Estaing, and its unified party of 1998, until it became the Democratic Movement in 2007. Membership of a component party alone is that party (CDS/FD and PR/DL have their own entries); being apparenté to the UDF (Raymond Barre) does not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1978,
+          2007
+        ]
+      ],
+      "termIds": [
+        "union-for-french-democracy"
+      ]
+    },
+    {
+      "id": "party-french-modem",
+      "kind": "party",
+      "label": {
+        "ko": "민주운동 (프랑스)",
+        "en": "Democratic Movement (MoDem)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Mouvement démocrate founded by François Bayrou in 2007 out of the UDF. NOT the Nouveau Centre that left the UDF the same year. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          2007,
+          null
+        ]
+      ],
+      "termIds": [
+        "democratic-movement-france"
+      ]
+    },
+    {
+      "id": "party-french-renaissance",
+      "kind": "party",
+      "label": {
+        "ko": "앙마르슈·르네상스",
+        "en": "En Marche / La République En Marche / Renaissance"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in Emmanuel Macron's movement founded in April 2016 as En Marche!, named La République en marche (LREM) from 2017 and Renaissance from 2022. Serving in a government under Macron, supporting him or sitting with the Ensemble group alone does not qualify (Jean Castex was not a member). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          2016,
+          null
+        ]
+      ],
+      "termIds": [
+        "renaissance-france"
+      ]
+    },
+    {
+      "id": "party-french-horizons",
+      "kind": "party",
+      "label": {
+        "ko": "오리종",
+        "en": "Horizons"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in Horizons, the party founded by Édouard Philippe at Le Havre in October 2021. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          2021,
+          null
+        ]
+      ],
+      "termIds": [
+        "horizons-france"
+      ]
+    },
+    {
+      "id": "party-french-psu",
+      "kind": "party",
+      "label": {
+        "ko": "통합사회당 (프랑스)",
+        "en": "Unified Socialist Party (PSU, France)"
+      },
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Parti socialiste unifié founded in April 1960 from the Autonomous Socialist Party (PSA), the Union de la gauche socialiste and Tribune du communisme, until it dissolved in 1989. NOT the Autonomous Socialist Party of 1958–1960 alone, nor the Catalan PSUC or other unified socialist parties. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1960,
+          1989
+        ]
+      ],
+      "termIds": [
+        "unified-socialist-party-france"
+      ]
+    },
+    {
+      "id": "international-european-commission",
+      "kind": "international",
+      "label": {
+        "ko": "유럽연합 집행위원회",
+        "en": "European Commission"
+      },
+      "countryCode": null,
+      "icon": "landmark",
+      "parentId": null,
+      "criteria": "Only documented service as a member (commissioner, vice-president, president) or official of the Commission of the European Economic Community and, from 1967, of the European Communities and the European Union, including special advisers and negotiators it appointed. Service in the European Parliament or the Council is not this entry. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1958,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-french-prs",
+      "kind": "party",
+      "label": {
+        "ko": "공화사회당 (프랑스, 1911)",
+        "en": "Republican-Socialist Party (PRS, France)"
+      },
+      "termIds": [
+        "republican-socialist-party-france"
+      ],
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Parti républicain-socialiste of the independent socialists who stayed out of the SFIO, including its Républicain socialiste parliamentary group formed in 1910, the party of July 1911, the two rival parties of that name in 1914, the party refounded in 1923 (Parti républicain-socialiste et socialiste français from 1926) and Maurice Viollette's party of 1928, until it merged into the Socialist Republican Union (party-french-usr) in November 1935. NOT the French Socialist Party of 1902–1905 (party-french-socialist-1902) nor the Parti républicain social de la réconciliation française of 1945. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1910,
+          1935
+        ]
+      ]
+    },
+    {
+      "id": "party-french-rs",
+      "kind": "party",
+      "label": {
+        "ko": "사회공화파",
+        "en": "Social Republicans (CNRS, France)"
+      },
+      "termIds": [
+        "social-republicans-france"
+      ],
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, candidacy for or office in the Gaullist Républicains sociaux: the parliamentary group formed in May 1953 as the URAS by RPF deputies loyal to de Gaulle and renamed Républicains sociaux in June 1954, and the Centre national des républicains sociaux party founded around it in November 1955, until its leaders joined in founding the Union for the New Republic in October 1958. It succeeded the RPF (party-french-rpf) and was succeeded by the UNR/UDR (party-french-unr-udr); membership of either of those alone does not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1953,
+          1958
+        ]
+      ]
+    },
+    {
+      "id": "party-french-cdp",
+      "kind": "party",
+      "label": {
+        "ko": "중도민주진보",
+        "en": "Centre, Democracy and Progress (CDP)"
+      },
+      "termIds": [
+        "centre-democracy-and-progress"
+      ],
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Centre démocratie et progrès founded in June 1969 by members of the Democratic Centre who backed Georges Pompidou, until it merged with the Democratic Centre into the Centre of Social Democrats (party-french-cds) in May 1976. Sitting in its Union centriste group or supporting the Pompidou majority alone does not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1969,
+          1976
+        ]
+      ]
+    },
+    {
+      "id": "party-french-pr-dl",
+      "kind": "party",
+      "label": {
+        "ko": "독립공화파·공화당 (프랑스, 1977)·자유민주",
+        "en": "Independent Republicans / Republican Party / Liberal Democracy (RI/PR/DL, France)"
+      },
+      "termIds": [
+        "republican-party-france-1977"
+      ],
+      "countryCode": "france",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in Valéry Giscard d'Estaing's Independent Republicans: the Comité d'études et de liaison des républicains indépendants formed in December 1962 by CNIP members who stayed with de Gaulle, the National Federation of Independent Republicans (FNRI) party from June 1966, renamed the Parti républicain (PR) on 20 May 1977 and Démocratie libérale (DL) in June 1997, until it merged into the Union for a Popular Movement (party-french-ump-lr) in November 2002; a component of the UDF (party-french-udf) until 1998. NOT the Fourth Republic Républicains indépendants group of René Coty and others (1946–1951), nor the PPDF of 1995, nor Les Républicains of 2015 (party-french-ump-lr). Youth movements (JRI, GSL) alone do not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1962,
+          2002
+        ]
+      ]
     }
   ],
   "legacy": {
