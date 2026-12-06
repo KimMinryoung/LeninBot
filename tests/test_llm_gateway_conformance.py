@@ -101,7 +101,8 @@ class TestClientConstructionBoundary(unittest.TestCase):
     def _sources(self):
         for path in ROOT.rglob("*.py"):
             relative = path.relative_to(ROOT).as_posix()
-            if any(part in self.SKIP_DIRS for part in path.parts):
+            # "venv-*": a previous venv kept beside the current one.
+            if any(part in self.SKIP_DIRS or part.startswith("venv-") for part in path.parts):
                 continue
             if relative.startswith(self.ALLOWED):
                 continue

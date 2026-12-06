@@ -12,6 +12,9 @@ scripts/dropins/
 .venv/
 # No trailing slash, so a venv symlink in a git worktree is ignored too.
 /venv
+# A previous venv kept beside the current one; untracked, its 22k package files
+# would also reach scripts/check_python_names.py.
+/venv-*/
 env/
 
 # 파이썬 캐시 파일

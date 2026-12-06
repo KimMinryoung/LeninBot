@@ -88,6 +88,28 @@ python scripts/llm_registry_cli.py agent-set <agent> <key> <value>
 2. 코드에서: `from llm.call_registry import generate` → `await generate("my_feature", prompt, system=...)` (sync는 `generate_sync`)
 3. 실패(None) 폴백을 콜사이트에 마련할 것.
 
+## 일회성 스크립트 (`llm/adhoc.py`, 2026-12-06)
+
+벤치마크·비교·일괄 변환처럼 한 번 돌리고 버리는 스크립트는 registry에 항목을 등록하지 않고 `llm.adhoc`을 쓴다. 내부 호출은 `generate_detailed` 하나뿐이라 정책 검사, 프록시 키 주입, 감사 기록, 프로바이더별 요청 계약이 등록된 호출부와 똑같이 적용된다. API 키가 필요 없다.
+
+```python
+from llm import adhoc
+
+answer = adhoc.ask("이 문단을 번역해", model="kimi-k3", max_tokens=4000)
+adhoc.run(rows, prompt=lambda row: f"번역: {row['text']}",
+          model="kimi-k3", out="out.jsonl", budget_usd=2.0)
+```
+
+```bash
+scripts/llm-ask --model deepseek-flash "프롬프트"    # 프롬프트 생략 시 stdin
+```
+
+- provider는 모델 ID로 정한다. DeepSeek은 thinking을 끄는 Anthropic 호환 경로(`deepseek_anthropic`)로 간다. `reasoning_effort`·`thinking` 같은 옵션은 키워드 인자로 넘기면 executor에 전달된다. 원샷 executor가 없는 모델(local, Jev)은 거부한다.
+- 감사 행은 caller `adhoc`, label은 스크립트 파일명이다(gateway가 `[adhoc]`을 덧붙인다). 스크립트별 비용은 `llm_audit_log`에서 label로 센다.
+- `run()`은 `budget_usd`가 필수다. 추정 지출이 상한에 닿으면 새 호출을 시작하지 않고, 이미 나간 호출만 끝낸다(초과분은 최대 `workers`건). 단가표에 없는 모델은 상한을 지킬 수 없으므로 시작 전에 거부한다. 상한은 승인받은 금액을 코드로 지키는 장치이고 승인을 대신하지 않는다.
+- `out` JSONL에는 시도마다 한 줄이 붙는다. 다시 돌리면 완결된 답이 있는 항목은 건너뛴다. 키는 모델·system·프롬프트의 해시라서 프롬프트를 고치면 다시 호출한다. 잘림·빈 응답·오류는 `text: null`과 `error_kind`로 남고 다음 실행에서 재시도한다. 정책 거부·인증·잔액 오류는 첫 건에서 배치를 멈춘다.
+- 도구 호출이나 다회전 루프는 다루지 않는다.
+
 ## 출력 예산 보장 (2026-08-30)
 
 추론이 켜진 호출(DeepSeek `thinking: enabled`, GPT-5.6/GPT-6 reasoning)은 추론이 max_tokens를 다 먹으면 본문이 비었거나 잘린 채 200이 돌아온다. 이걸 그대로 돌려주면 추론은 비용만 쓰고 결과를 못 낸 것이다 — 1925 대회 번역에서 20k 예산이 통째로 추론에 들어가 본문 0자가 다섯 청크였다. 그래서 executor가 보장한다 (`_with_output_budget`):
