@@ -68,6 +68,8 @@ ssh root@100.124.58.85 'docker exec leninbot-pg-standby psql -U postgres -d leni
 
 ## 승격 런북
 
+> 콘솔로 급히 들어왔으면 요약판 [emergency_console.md](emergency_console.md)부터.
+
 > 자동 failover는 없다. 이 규모에서 자동화는 스플릿브레인 위험만 늘린다.
 >
 > **승격은 최후 수단이다.** 재시작은 되돌릴 수 있고 승격은 되돌릴 수 없다. 아래 분류를 건너뛰고 바로 승격하지 말 것.
