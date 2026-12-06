@@ -130,13 +130,21 @@ docker restart leninbot-pg
 
 ### 5. (A) 승격을 택했다면
 
+승격은 standby에서, 앱 재배선은 메인 VM에서 한다(2026-12-06부터 메인 VM에는 standby 셸을 여는 키가 없다). standby는 운영자 PC의 SSH나 **Hetzner Console**로 들어간다.
+
 ```bash
-scripts/promote_standby.sh --dry-run                      # 계획 확인
-docker stop leninbot-pg                                   # 스플릿브레인 방지
-scripts/promote_standby.sh --confirm=PROMOTE_STANDBY
+# standby (grass 로그인)
+sudo /root/pgstandby/promote.sh --dry-run
+# 메인 VM — primary가 살아 있으면 standby 스크립트가 거부한다
+docker stop leninbot-pg
+# standby
+sudo /root/pgstandby/promote.sh --confirm=PROMOTE_STANDBY
+# 메인 VM
+bash scripts/promote_standby.sh --dry-run          # 계획 확인
+bash scripts/promote_standby.sh --after-promote    # standby가 승격 완료를 냈으면 PROMOTED 입력
 ```
 
-두 번째 줄을 건너뛰면 스크립트가 거부한다. primary가 반쯤 살아 쓰기를 받는 상태로 승격하면 데이터가 두 갈래로 갈라지고 합칠 방법이 없다.
+`--after-promote`는 standby DB가 응답하는지(`pg_isready`)만 직접 본다. 승격 여부를 읽으려면 DB 비밀번호가 필요한데 그것은 서비스의 암호화된 systemd 자격 증명에만 있어서, 운영자가 standby 출력을 보고 확인 단어를 넣는다. 그다음 옛 primary를 멈추고 자동 재시작을 끈 뒤, 두 `.env`를 `100.124.58.85:5434`로 바꾸고, frontend 컨테이너 셋을 `scripts/deploy --restart --restart-chat --restart-mcp`로 다시 띄우고, API 서비스들을 재시작한다.
 
 승격 직후 반드시:
 
@@ -150,9 +158,10 @@ sudo systemctl stop leninbot-replication-health.timer      # 스탠바이가 없
 
 1. Hetzner Console에서 VM 상태 확인 — 재부팅으로 살아나면 그게 제일 빠르다
 2. 안 되면 **스탠바이에서 단독 승격**한다. `scripts/promote_standby.sh`는 메인 VM에 있어서 이 상황에서는 접근조차 못 한다:
+   운영자 PC의 SSH(`grass@100.124.58.85`) 또는 Hetzner Console로 standby에 들어가서:
    ```bash
-   ssh root@100.124.58.85 /root/pgstandby/promote.sh --dry-run
-   ssh root@100.124.58.85 /root/pgstandby/promote.sh --confirm=PROMOTE_STANDBY
+   sudo /root/pgstandby/promote.sh --dry-run
+   sudo /root/pgstandby/promote.sh --confirm=PROMOTE_STANDBY
    ```
    이 스크립트는 승격만 하고 멈춘다. 그 시점에는 앱이 돌 호스트가 아직 없을 수 있기 때문이다. 다음 할 일을 마지막에 출력한다.
 3. 새 VM 발급 → Docker·Tailscale 설치 → 저장소 클론 → DB 주소를 `100.124.58.85:5434`로
@@ -166,7 +175,7 @@ sudo systemctl stop leninbot-replication-health.timer      # 스탠바이가 없
 
 | 상황 | 쓸 것 | 하는 일 |
 |---|---|---|
-| 메인 VM 살아 있음, DB만 이상 | **메인 VM**의 `scripts/promote_standby.sh` | 승격 + 앱 재배선 + 서비스 재시작 |
+| 메인 VM 살아 있음, DB만 이상 | 스탠바이의 `promote.sh`, 이어서 **메인 VM**의 `scripts/promote_standby.sh --after-promote` | 승격 / 앱 재배선 + 서비스 재시작 |
 | 메인 VM 사망 | **스탠바이**의 `/root/pgstandby/promote.sh` | 승격만. 앱 재배선은 이후 별도 |
 
 두 번째가 필요한 이유는 단순하다 — 첫 번째는 메인 VM에 있다. **승격이 가장 절실한 상황이 바로 그 스크립트에 닿을 수 없는 상황이다.** 스탠바이 쪽 사본은 아무것에도 의존하지 않는다.
@@ -175,23 +184,11 @@ sudo systemctl stop leninbot-replication-health.timer      # 스탠바이가 없
 
 둘 다 스플릿브레인을 차단하고, `--dry-run`은 primary가 건강해도 계획 전체를 보여준다.
 
-### A 시나리오 상세: `scripts/promote_standby.sh`
+### A 시나리오 상세: `scripts/promote_standby.sh --after-promote`
 
-```bash
-scripts/promote_standby.sh --dry-run                      # 무엇이 바뀌는지 먼저 본다
-scripts/promote_standby.sh --confirm=PROMOTE_STANDBY      # 실행
-```
+standby가 승격된 뒤 메인 VM에서 돈다. 하는 일: standby DB 응답 확인 → 운영자 확인 단어 → **옛 primary 정지·자동 재시작 끔** → `.env` 2개 백업 → 메인 `.env`와 frontend `.env`를 standby 주소로 → `scripts/deploy --restart --restart-chat --restart-mcp`로 **frontend 컨테이너 셋 재생성** → 서비스 재시작 → 사후 체크리스트 출력. 스플릿브레인 차단과 `--confirm=PROMOTE_STANDBY`는 승격하는 쪽인 standby의 `promote.sh`가 맡는다. `--dry-run`은 바꾸는 것 없이 계획을 보여 준다(2026-12-06 확인).
 
-스크립트가 하는 일: 사전 점검 → `.env` 2개 백업 → `pg_promote()` → 메인 `.env`와 frontend `.env`를 스탠바이 주소로 → **frontend 컨테이너 재생성** → 서비스 재시작 → 사후 체크리스트 출력.
-
-안전장치:
-
-- **스플릿브레인 차단** — primary가 아직 쓰기를 받고 있으면 거부한다. 양쪽이 각자 쓰기를 받으면 데이터가 갈라지고 합칠 방법이 없다. 넘길 것이면 `docker stop leninbot-pg`로 먼저 확실히 정지시킨다.
-- **`--confirm=PROMOTE_STANDBY`** 없이는 실행되지 않는다 (`restore_db.py`와 같은 패턴).
-- `--dry-run`은 primary가 살아 있어도 계획 전체를 보여준다. 차분할 때 읽어두는 용도다.
-- 스탠바이가 복구 모드가 아니면 (이미 승격됐거나 이상 상태) 거부한다.
-
-**frontend를 재생성하는 이유**: 자체 `.env`를 갖고 있고 컨테이너명(`leninbot-pg`)으로 DB에 붙는다. env는 `docker run` 시점에 박히므로 **restart로는 안 바뀐다.** 2026-07-28에 정확히 이걸 놓쳐 사이트 콘텐츠가 전부 사라졌다. 재생성 명령은 그림자 컨테이너로 검증해 둔 것이다(본문 바이트수까지 프로덕션과 일치 확인).
+**frontend를 재생성하는 이유**: 자체 `.env`를 갖고 있고 컨테이너명(`leninbot-pg`)으로 DB에 붙는다. env는 `docker run` 시점에 박히므로 **restart로는 안 바뀐다.** 2026-07-28에 정확히 이걸 놓쳐 사이트 콘텐츠가 전부 사라졌다. 2026-12-06부터는 직접 `docker run`하지 않고 frontend의 `scripts/deploy`로 다시 띄운다(앱·채팅 게이트웨이·관리 MCP 세 컨테이너가 모두 `.env`를 읽는다).
 
 ### 승격은 되돌리기 어렵다
 
@@ -289,4 +286,4 @@ docker compose -f /root/pgstandby/docker-compose.yml up -d
 
 ## 상태 확인 전용 키 (2026-12-06)
 
-main VM의 `grass`는 standby에 셸로 들어갈 수 없다(호스트·사용자 키를 mldsa44-ed25519로 바꾸면서 접속 키는 운영자 PC에만 둠). 대신 `~/.ssh/standby_status`(접속 이름 `standby-status`) 키가 standby `grass`의 `authorized_keys`에 `command="sudo -n /usr/local/sbin/leninbot-status",from=<tailnet>,restrict`로 등록되어 있고, sudo는 `/etc/sudoers.d/leninbot-status`가 그 명령 하나만 인자 없이 허용한다. `ssh standby-status`는 무슨 명령을 보내든 타이머, `leninbot-standby-*` 작업의 결과와 8일치 주요 로그, 복제 지연, 디스크만 보여 준다. 설치 스크립트는 main VM의 `/home/grass/standby-status-install.sh`. 그래서 `scripts/promote_standby.sh`는 main VM에서 돌지 않는다: 승격은 운영자 PC에서 한다.
+main VM의 `grass`는 standby에 셸로 들어갈 수 없다(호스트·사용자 키를 mldsa44-ed25519로 바꾸면서 접속 키는 운영자 PC에만 둠). 대신 `~/.ssh/standby_status`(접속 이름 `standby-status`) 키가 standby `grass`의 `authorized_keys`에 `command="sudo -n /usr/local/sbin/leninbot-status",from=<tailnet>,restrict`로 등록되어 있고, sudo는 `/etc/sudoers.d/leninbot-status`가 그 명령 하나만 인자 없이 허용한다. `ssh standby-status`는 무슨 명령을 보내든 타이머, `leninbot-standby-*` 작업의 결과와 8일치 주요 로그, 복제 지연, 디스크만 보여 준다. 설치 스크립트는 main VM의 `/home/grass/standby-status-install.sh`. 그래서 승격(`/root/pgstandby/promote.sh`)은 standby에서 하고, 메인 VM의 `scripts/promote_standby.sh --after-promote`는 앱 재배선만 한다.

@@ -130,12 +130,9 @@ DB 주소를 여기로 바꿔야 한다.
   접속 주소 : $PRIMARY_HOST 자리에 → 100.124.58.85 : 5434
   DB        : leninbot / writer / legacy_game
 
-메인 VM이 살아 있다면 (DB만 죽었던 경우):
-  /home/grass/leninbot/.env       DB_HOST, DB_PORT, WRITER_DB_HOST, WRITER_DB_PORT
-  /home/grass/frontend/.env       DB_HOST, DB_PORT
-    → frontend는 env가 docker run 시점에 박히므로 재생성해야 한다
-  sudo systemctl restart leninbot-api leninbot-telegram leninbot-a2a-api \\
-       leninbot-email-api leninbot-roleplay novel-writer-api
+메인 VM이 살아 있다면 (DB만 죽었던 경우), 메인 VM에서:
+  bash /home/grass/leninbot/scripts/promote_standby.sh --after-promote
+    → 옛 primary 정지, 두 .env를 이 주소로, frontend 재생성, 서비스 재시작
   sudo systemctl stop leninbot-replication-health.timer   # 스탠바이가 없어졌다
 
 메인 VM이 죽었다면:
