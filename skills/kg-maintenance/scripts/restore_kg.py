@@ -52,7 +52,20 @@ def _batched(items: list, size: int = BATCH):
         yield items[i : i + size]
 
 
-def _restore_entities(tx, entities: list[dict]) -> int:
+def _write_batches(session, query: str, rows: list) -> int:
+    """Commit each batch in its own transaction.
+
+    One transaction per stage held every batch until commit, and once the graph
+    outgrew the drill container's heap (2026-12-05) the entity stage hit
+    dbms.memory.transaction.total.max. Every query here is a MERGE, so a batch
+    the driver retries, or a stage cut short and rerun, ends in the same graph.
+    """
+    for chunk in _batched(rows):
+        session.execute_write(lambda tx, c=chunk: tx.run(query, rows=c).consume())
+    return len(rows)
+
+
+def _restore_entities(session, entities: list[dict]) -> int:
     """MERGE entities by uuid. Groups by extra type label so the label can be set statically."""
     by_labels: dict[tuple, list[dict]] = defaultdict(list)
     for e in entities:
@@ -75,13 +88,11 @@ def _restore_entities(tx, entities: list[dict]) -> int:
             n.name_embedding = row.name_embedding
         SET n += coalesce(row.props, {{}})
         """
-        for chunk in _batched(rows):
-            tx.run(query, rows=chunk)
-            total += len(chunk)
+        total += _write_batches(session, query, rows)
     return total
 
 
-def _restore_episodic_stubs(tx, mentions: list[dict]) -> int:
+def _restore_episodic_stubs(session, mentions: list[dict]) -> int:
     """Create minimal :Episodic stubs (uuid + name only) so MENTIONS edges can attach."""
     seen: dict[str, dict] = {}
     for m in mentions:
@@ -94,12 +105,10 @@ def _restore_episodic_stubs(tx, mentions: list[dict]) -> int:
     MERGE (ep:Episodic {uuid: row.uuid})
     ON CREATE SET ep.name = row.name, ep.restored_stub = true
     """
-    for chunk in _batched(rows):
-        tx.run(query, rows=chunk)
-    return len(rows)
+    return _write_batches(session, query, rows)
 
 
-def _restore_relates(tx, edges: list[dict]) -> int:
+def _restore_relates(session, edges: list[dict]) -> int:
     query = """
     UNWIND $rows AS row
     MATCH (s:Entity {uuid: row.source_uuid})
@@ -117,25 +126,17 @@ def _restore_relates(tx, edges: list[dict]) -> int:
         r.attributes = row.attributes
     SET r += coalesce(row.props, {})
     """
-    total = 0
-    for chunk in _batched(edges):
-        tx.run(query, rows=chunk)
-        total += len(chunk)
-    return total
+    return _write_batches(session, query, edges)
 
 
-def _restore_mentions(tx, mentions: list[dict]) -> int:
+def _restore_mentions(session, mentions: list[dict]) -> int:
     query = """
     UNWIND $rows AS row
     MATCH (ep:Episodic {uuid: row.episode_uuid})
     MATCH (n:Entity {uuid: row.entity_uuid})
     MERGE (ep)-[:MENTIONS]->(n)
     """
-    total = 0
-    for chunk in _batched(mentions):
-        tx.run(query, rows=chunk)
-        total += len(chunk)
-    return total
+    return _write_batches(session, query, mentions)
 
 
 def expected_counts(entities: list[dict], edges: list[dict], mentions: list[dict]) -> dict:
@@ -220,19 +221,19 @@ def main(argv: list[str] | None = None) -> int:
             _ensure_uuid_indexes(session)
 
             print("Restoring entities...")
-            n_ent = session.execute_write(_restore_entities, entities)
+            n_ent = _restore_entities(session, entities)
             print(f"  done: {n_ent:,} merged")
 
             print("Creating Episodic stubs for MENTIONS targets...")
-            n_stubs = session.execute_write(_restore_episodic_stubs, mentions)
+            n_stubs = _restore_episodic_stubs(session, mentions)
             print(f"  done: {n_stubs:,} stubs")
 
             print("Restoring RELATES_TO edges...")
-            n_rel = session.execute_write(_restore_relates, edges)
+            n_rel = _restore_relates(session, edges)
             print(f"  done: {n_rel:,} merged")
 
             print("Restoring MENTIONS edges...")
-            n_men = session.execute_write(_restore_mentions, mentions)
+            n_men = _restore_mentions(session, mentions)
             print(f"  done: {n_men:,} merged")
 
             print("\n── Final counts on target ──")
