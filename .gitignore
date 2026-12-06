@@ -94,3 +94,4 @@ local_graffiti/
 
 # Editor settings
 .vscode/
+/.python-runtime

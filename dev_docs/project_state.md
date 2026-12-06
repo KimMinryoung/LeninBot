@@ -94,6 +94,7 @@ Nginx·프런트엔드의 역방향 HTTP 프록시와 내부 서비스 게이트
 - Brotli 최소 버전은 1.2.1(CVE-2026-111497)이다. urllib3/httpx/aiohttp가 응답 해제에 쓴다.
 - crawl4ai는 쓰지 않아(`content_fetch/urls.py`가 의도적으로 배제) 2026-10-25 제거했다. 그것만 쓰던 nltk, pyopenssl, shapely, litellm 등도 함께 지웠다.
 - pip 업그레이드는 실행 중인 프로세스의 코드를 바꾸지 않는다. 업그레이드 뒤에는 관련 서비스를 재시작한다. `deploy --all`은 venv가 바뀐 뒤 시작되지 않은 embedding도 재시작한다. 프런트엔드 Node 패치는 별도 저장소 Dockerfile로 관리하고 앱·채팅 컨테이너 모두 교체해야 한다.
+- venv 인터프리터는 uv standalone CPython 3.12.13(OpenSSL 3.5.5)이고 저장소 안 `.python-runtime/`(git 제외)에 있다(2026-12-06). 시스템 Python은 OpenSSL 3.0이라 외부 TLS가 X25519만 협상했다. 3.5는 하이브리드 ML-KEM(`X25519MLKEM768`)을 기본으로 제안한다. `~/.local/share`가 아니라 저장소 안에 두는 이유는 `DynamicUser`인 llm-proxy·web-gateway가 `SupplementaryGroups=grass`로 소스 트리만 읽기 때문이다(`~/.local/share`는 700이라 203/EXEC로 실패했다). 다시 만들 때: `UV_PYTHON_INSTALL_DIR=$PWD/.python-runtime uv python install 3.12.13`, 그 인터프리터로 `uv venv --seed` 후 `requirements.lock.txt`를 `--no-deps`로 설치(torch는 `--extra-index-url https://download.pytorch.org/whl/cpu`). 다른 이름으로 만든 뒤 `venv`로 옮기면 `venv/bin/*`의 셰뱅과 `activate*`의 경로를 고쳐야 한다. 이전 venv는 `venv-sys312`(시스템 Python 3.12.3)로 남겨 두었다.
 
 ## Service Units
 
