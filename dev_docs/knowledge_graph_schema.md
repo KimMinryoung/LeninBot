@@ -134,7 +134,7 @@ graphiti 기본 속성(`uuid`, `name`, `summary`, `group_id`, `created_at`, `nam
 | commulingo_people | Person (name=name_ko, aliases=name_en·cyrillic·person_aliases, summary=별칭·생몰·bio·주요 경력 6줄) | Person→Role(기관 계보, 대표 활동의 officeId) Affiliation, (시대 그룹·인물사전 컬렉션 연결은 2026-10-05부터 미러링 안 함 — 기관·사건·용어 연결이 없는 인물은 노드가 생기지 않는다) |
 | commulingo_offices / office_rows | Role | Person→Role Affiliation (`valid_at` = 재임 시작일, `invalid_at` = 재임 종료 다음 날·월·해의 첫날 — `[valid_at, invalid_at)` 반열린 구간, 일·월 정밀도 유지, attributes.position) |
 | commulingo_history_events / event_people / locations | Incident, Location | Person→Incident Involvement (role_in_incident=relation_kind; `valid_at`/`invalid_at` = 사건 기간의 반열린 구간, 종료일이 없는 사건은 시작 해·월·일 하나로 끝난다. relation_kind가 historian이면 사건 당시의 관여가 아니므로 날짜를 싣지 않는다), Incident→Location Presence |
-| commulingo_terms / term_* | Concept | Concept→Concept Reference(parent_term·related_term) (용어 범주는 2026-10-05부터 미러링 안 함), Person→Concept Reference(person_term), Concept→Incident Reference(event_term) |
+| commulingo_terms / term_* | Concept | Concept→Concept Reference(parent_term·related_term) (용어 범주는 2026-10-05부터 미러링 안 함), Person→Concept Reference(person_term; 원본에 그 인물의 역할(`relation_ko`, frontend migration 403)이 있으면 「인물 — 용어: 역할. 설명」 문장과 attributes.relation_label, 없으면 「…와 연관된 인물이다」), Concept→Incident Reference(event_term) |
 | research_documents(public) / archival manifest / autonomous_project_notes(synthesis) | Document | Document→Concept Reference(collection), Document→Entity Reference(about: manifest 큐레이션 링크, mentions: 별칭 인덱스 매칭·LLM 추출 엔티티), LLM 추출 fact(`KG_DOC_EXTRACT_LLM=1`, attributes.doc_ref) |
 
 경력 17k행은 엣지가 아니라 Person summary에 접힌다. `commulingo_id_redirects`는 병합(`merge_entity_nodes_sync`) 또는 external_ids 추가로 반영된다.

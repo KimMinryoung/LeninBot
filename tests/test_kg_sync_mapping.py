@@ -52,7 +52,9 @@ def _source():
                {"id": "thaw-term", "term_ko": "해빙", "term_en": "Thaw", "category": "party-state", "parent_id": "secret-speech"}],
         term_aliases=[{"term_id": "secret-speech", "lang": "ko", "alias": "흐루쇼프 비밀연설"}],
         term_relations=[{"term_id": "thaw-term", "related_id": "secret-speech"}],
-        term_people=[{"term_id": "secret-speech", "person_id": "khrushchev"}],
+        term_people=[{"term_id": "secret-speech", "person_id": "khrushchev", "relation_ko": "연설자",
+                      "relation_en": "Speaker", "note_ko": "제20차 당대회 비공개 회의에서 낭독했다."},
+                     {"term_id": "thaw-term", "person_id": "khrushchev"}],
         term_events=[{"term_id": "secret-speech", "event_id": "great-terror", "same_subject": False}],
         redirects=[],
     )
@@ -171,6 +173,11 @@ class BuildFactsTests(unittest.TestCase):
         tp = self.by_key["commulingo:term_person:secret-speech:khrushchev"]
         self.assertEqual((tp["subject_type"], tp["object_type"]), ("Person", "Concept"))
         self.assertIn("흐루쇼프 비밀연설", tp["object_aliases"])
+        self.assertEqual(tp["fact"], "니키타 흐루쇼프 — 비밀연설: 연설자. 제20차 당대회 비공개 회의에서 낭독했다.")
+        self.assertEqual(tp["attributes"]["relation_label"], "연설자")
+        bare = self.by_key["commulingo:term_person:thaw-term:khrushchev"]
+        self.assertEqual(bare["fact"], "니키타 흐루쇼프는 용어 '해빙'과 연관된 인물이다")
+        self.assertNotIn("relation_label", bare["attributes"])
         te = self.by_key["commulingo:term_event:secret-speech:great-terror"]
         self.assertEqual((te["subject_type"], te["object_type"]), ("Concept", "Incident"))
         self.assertIs(te["attributes"]["same_subject"], False)

@@ -11,7 +11,7 @@ so re-runs are idempotent and full passes can expire vanished rows):
                                             summary = period + blurb + definition
 
   Person→Role       Affiliation   primary activity officeId, office_rows (valid_at/invalid_at)
-  Person→Concept    Reference     person_term
+  Person→Concept    Reference     person_term (relation_ko + note_ko when the link has them)
   Person→Incident   Involvement   history_event_people (role_in_incident = relation_kind)
                                   valid_at/invalid_at = the event's period, except historians
   Incident→Location Presence      history_events.locations
@@ -420,10 +420,17 @@ def build_facts(src: Source, *, changed: dict[str, set[str]] | None = None) -> l
         if not (touched("term", tid) or touched("person", pid)):
             continue
         ps, ts = src.person(pid), src.term(tid)
-        facts.append(make_fact(
-            ps, "Reference", ts, f"{ps['name']}{josa(ps['name'], '은/는')} 용어 '{ts['name']}'{josa(ts['name'], '과/와')} 연관된 인물이다",
-            sync_key=sync_key("term_person", tid, pid), attributes={"reference_type": "person_term"},
-        ))
+        # The person's part in the entry (frontend migration 403). A link not
+        # yet described keeps the bare sentence.
+        relation = _clean(link.get("relation_ko") or link.get("relation_en"))
+        note = _clean(link.get("note_ko") or link.get("note_en"))
+        attributes = {"reference_type": "person_term"}
+        if relation:
+            text = f"{ps['name']} — {ts['name']}: {relation}" + (f". {note}" if note else "")
+            attributes["relation_label"] = relation
+        else:
+            text = f"{ps['name']}{josa(ps['name'], '은/는')} 용어 '{ts['name']}'{josa(ts['name'], '과/와')} 연관된 인물이다"
+        facts.append(make_fact(ps, "Reference", ts, text, sync_key=sync_key("term_person", tid, pid), attributes=attributes))
     for link in src.term_events:
         tid, eid = link["term_id"], link["event_id"]
         if tid not in src.terms or eid not in src.events:
