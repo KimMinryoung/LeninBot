@@ -95,10 +95,14 @@ class SideTests(unittest.TestCase):
         self.assertEqual(sync.josa("흐루쇼프", "은/는"), "는")
         self.assertEqual(sync.josa("대숙청", "과/와"), "과")
         self.assertEqual(sync.josa("", "은/는"), "는")
-        self.assertEqual(sync.josa("블라디미르 코마로프 (MGB 수사관)", "은/는"), "은")
+        # A trailing parenthetical is skipped: the particle follows the word before it.
+        self.assertEqual(sync.josa("블라디미르 코마로프 (MGB 수사관)", "은/는"), "는")
+        self.assertEqual(sync.josa("유리 라린 (경제학자)", "은/는"), "은")
         self.assertEqual(sync.josa("당 문서 검열·교환 (1935~1936)", "과/와"), "과")
+        self.assertEqual(sync.josa("노동자농민감찰원 (라브크린)", "과/와"), "과")
+        self.assertEqual(sync.josa("제카 (з/к)", "과/와"), "와")
         self.assertEqual(sync.josa("발트 독립운동과 「발트의 길」", "과/와"), "과")
-        self.assertEqual(sync.josa("유리 라린 (경제학자)", "은/는"), "는")
+        self.assertEqual(sync.josa("(가칭)", "은/는"), "은")
         self.assertEqual(sync.josa("()", "은/는"), "는")
 
     def test_event_span(self):

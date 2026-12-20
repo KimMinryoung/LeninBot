@@ -41,12 +41,17 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+_TRAILING_PAREN = re.compile(r"(?:\s*[(（\[][^()（）\[\]]*[)）\]])+[\s'\"’”」』]*$")
+
+
 def josa(word: str, pair: str) -> str:
     """Korean particle by final consonant: josa("레닌", "은/는") -> "은".
-    Closing brackets, quotes and punctuation are skipped, so the particle follows
-    the last letter or digit: josa("코마로프 (MGB 수사관)", "은/는") -> "은"."""
+    A trailing parenthetical is not read aloud, so the particle agrees with the
+    word before it: josa("유리 라린 (경제학자)", "은/는") -> "은". Closing quotes
+    and punctuation are skipped: josa("「발트의 길」", "과/와") -> "과"."""
     with_batchim, without = pair.split("/")
-    ch = next((c for c in reversed(word or "") if c.isalnum()), "")
+    word = _TRAILING_PAREN.sub("", word or "") or word or ""
+    ch = next((c for c in reversed(word) if c.isalnum()), "")
     if not ch:
         return without
     if "가" <= ch <= "힣":
