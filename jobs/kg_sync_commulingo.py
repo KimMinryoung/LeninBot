@@ -13,6 +13,7 @@ so re-runs are idempotent and full passes can expire vanished rows):
   Person→Role       Affiliation   primary activity officeId, office_rows (valid_at/invalid_at)
   Person→Concept    Reference     person_term
   Person→Incident   Involvement   history_event_people (role_in_incident = relation_kind)
+                                  valid_at/invalid_at = the event's period, except historians
   Incident→Location Presence      history_events.locations
   Concept→Concept   Reference     term_relations (related_term), parent_id (parent_term)
   Concept→Incident  Reference     term_events (event_term)
@@ -102,6 +103,22 @@ def _year_date(year, month=None, day=None, *, end: bool = False) -> str | None:
     if m:
         return (date(y + 1, 1, 1) if m == 12 else date(y, m + 1, 1)).isoformat()
     return date(y + 1, 1, 1).isoformat()
+
+
+# A historian's link to an event is later scholarship, not presence during it.
+UNDATED_EVENT_KINDS = {"historian"}
+
+
+def event_span(e: dict) -> tuple[str | None, str | None]:
+    """An event's period as ``[valid_at, invalid_at)``. An event with a start
+    only is a single date: it ends with its start year, month or day."""
+    start_cols = (e.get("start_year"), e.get("start_month"), e.get("start_day"))
+    start = _year_date(*start_cols)
+    if not start:
+        return None, None
+    end_cols = (e.get("end_year"), e.get("end_month"), e.get("end_day")) if e.get("end_year") else start_cols
+    end = _year_date(*end_cols, end=True)
+    return start, end if end and end > start else None
 
 
 # ── Side (entity) hints ───────────────────────────────────────────────────────
@@ -365,10 +382,13 @@ def build_facts(src: Source, *, changed: dict[str, set[str]] | None = None) -> l
             text += f": {relation}"
         if note:
             text += f". {note}"
+        dated = link.get("relation_kind") not in UNDATED_EVENT_KINDS
+        valid_at, invalid_at = event_span(src.events[eid]) if dated else (None, None)
         facts.append(make_fact(
             ps, "Involvement", es, text,
             sync_key=sync_key("event_person", eid, pid),
             attributes={"role_in_incident": link.get("relation_kind") or relation, "relation_label": relation},
+            valid_at=valid_at, invalid_at=invalid_at,
         ))
 
     # terms → parent, related, people, events

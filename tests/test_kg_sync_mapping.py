@@ -40,11 +40,13 @@ def _source():
         office_rows=[{"id": 2, "office_id": "party-leadership", "start_year": 1953,
                       "start_month": None, "end_year": 1964, "end_month": 10, "body_ko": "제1서기 · 각료회의 의장",
                       "person_id": "khrushchev"}],
-        events=[{"id": "great-terror", "period_label": "1936–1938", "title_ko": "대숙청", "title_en": "The Great Terror",
+        events=[{"id": "great-terror", "period_label": "1936–1938", "start_year": 1936, "end_year": 1938, "title_ko": "대숙청", "title_en": "The Great Terror",
                  "summary_ko": "대규모 정치적 탄압.", "locations": [{"lat": 55.7, "lng": 37.6, "kind": "main",
                                                                  "label": {"en": "Moscow", "ko": "모스크바"}}]}],
         event_people=[{"event_id": "great-terror", "person_id": "yezhov", "relation_ko": "집행 총책",
-                       "relation_en": "Operational chief", "note_ko": "NKVD 수장으로 지휘했다.", "relation_kind": "executor"}],
+                       "relation_en": "Operational chief", "note_ko": "NKVD 수장으로 지휘했다.", "relation_kind": "executor"},
+                      {"event_id": "great-terror", "person_id": "khrushchev", "relation_ko": "연구자",
+                       "relation_kind": "historian"}],
         terms=[{"id": "secret-speech", "term_ko": "비밀연설", "term_en": "Secret Speech", "original": "Секретный доклад",
                 "period_label": "1956", "definition_ko": "제20차 당대회 연설.", "category": "party-state", "parent_id": None},
                {"id": "thaw-term", "term_ko": "해빙", "term_en": "Thaw", "category": "party-state", "parent_id": "secret-speech"}],
@@ -93,6 +95,19 @@ class SideTests(unittest.TestCase):
         self.assertEqual(sync.josa("흐루쇼프", "은/는"), "는")
         self.assertEqual(sync.josa("대숙청", "과/와"), "과")
         self.assertEqual(sync.josa("", "은/는"), "는")
+        self.assertEqual(sync.josa("블라디미르 코마로프 (MGB 수사관)", "은/는"), "은")
+        self.assertEqual(sync.josa("당 문서 검열·교환 (1935~1936)", "과/와"), "과")
+        self.assertEqual(sync.josa("발트 독립운동과 「발트의 길」", "과/와"), "과")
+        self.assertEqual(sync.josa("유리 라린 (경제학자)", "은/는"), "는")
+        self.assertEqual(sync.josa("()", "은/는"), "는")
+
+    def test_event_span(self):
+        self.assertEqual(sync.event_span({"start_year": 1936, "end_year": 1938}), ("1936-01-01", "1939-01-01"))
+        self.assertEqual(sync.event_span({"start_year": 1921, "start_month": 3}), ("1921-03-01", "1921-04-01"))
+        self.assertEqual(sync.event_span({"start_year": 1956, "start_month": 2, "start_day": 14, "end_year": 1956,
+                                          "end_month": 2, "end_day": 25}), ("1956-02-14", "1956-02-26"))
+        self.assertEqual(sync.event_span({"start_year": 1938, "end_year": 1936}), ("1938-01-01", None))
+        self.assertEqual(sync.event_span({}), (None, None))
 
     def test_year_dates(self):
         self.assertEqual(sync._year_date(1953), "1953-01-01")
@@ -134,6 +149,10 @@ class BuildFactsTests(unittest.TestCase):
         self.assertEqual((inv["subject_name"], inv["predicate"], inv["object_name"]), ("니콜라이 예조프", "Involvement", "대숙청"))
         self.assertEqual(inv["attributes"]["role_in_incident"], "executor")
         self.assertIn("집행 총책", inv["fact"])
+        self.assertEqual((inv["valid_at"], inv["invalid_at"]), ("1936-01-01", "1939-01-01"))
+        later = self.by_key["commulingo:event_person:great-terror:khrushchev"]
+        self.assertNotIn("valid_at", later)
+        self.assertNotIn("invalid_at", later)
         self.assertEqual(inv["object_summary"], "1936–1938. 대규모 정치적 탄압.")
         loc = self.by_key["commulingo:event_location:great-terror:moscow"]
         self.assertEqual((loc["subject_type"], loc["predicate"], loc["object_type"]), ("Incident", "Presence", "Location"))

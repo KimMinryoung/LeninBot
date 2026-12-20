@@ -42,11 +42,13 @@ logger = logging.getLogger(__name__)
 
 
 def josa(word: str, pair: str) -> str:
-    """Korean particle by final consonant: josa("레닌", "은/는") -> "은"."""
+    """Korean particle by final consonant: josa("레닌", "은/는") -> "은".
+    Closing brackets, quotes and punctuation are skipped, so the particle follows
+    the last letter or digit: josa("코마로프 (MGB 수사관)", "은/는") -> "은"."""
     with_batchim, without = pair.split("/")
-    if not word:
+    ch = next((c for c in reversed(word or "") if c.isalnum()), "")
+    if not ch:
         return without
-    ch = word[-1]
     if "가" <= ch <= "힣":
         return with_batchim if (ord(ch) - 0xAC00) % 28 else without
     if ch.isdigit():
