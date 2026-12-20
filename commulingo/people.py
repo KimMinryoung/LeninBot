@@ -235,7 +235,7 @@ _HISTORY_EVENT_SECTION_PATCH_KEYS = frozenset({"heading", "body", "after"})
 # commulingo/term_text.py joins and checks them.
 _TERM_PATCH_KEYS = frozenset({
     "id", "sortOrder", "term", "original", "period",
-    "category", "region", "blurb", "definition", "body", "aliases", "people", "events", "sources",
+    "category", "region", "blurb", "definition", "body", "aliases", "people", "peopleRelations", "events", "sources",
     "parentId", "expectedRevision", "evidence",
 })
 
@@ -1771,7 +1771,31 @@ _COMMULINGO_FIELD_SCHEMA = {
                 "for terms, null clears it."
             ),
         },
-        "people": {"type": "array", "items": {"type": "string"}, "description": "term: related person ids."},
+        "people": {
+            "type": "array", "items": {"type": "string"},
+            "description": (
+                "term: ids of the people this entry's text names as taking part in it; replaces the list. "
+                "Every person newly added needs a peopleRelations entry, so link only people the text says something about."
+            ),
+        },
+        "peopleRelations": {
+            "type": "array",
+            "description": (
+                "term: what each linked person had to do with this entry. Required for every person this edit adds to "
+                "people; may also describe people already linked. relation is one short line naming the person's part "
+                "(\"초대 의장\", \"1946년 결의로 제명된 작가\"; never \"관련 인물\"), at most 120 characters per language. "
+                "note is one sentence with the date, act or outcome, or null. Only what the entry's text or its sources say."
+            ),
+            "items": {
+                "type": "object", "additionalProperties": False,
+                "properties": {
+                    "personId": {"type": "string"},
+                    "relation": _BILINGUAL_TEXT_SCHEMA,
+                    "note": {**_BILINGUAL_TEXT_SCHEMA, "type": ["object", "null"]},
+                },
+                "required": ["personId", "relation", "note"],
+            },
+        },
         "events": {"type": "array", "items": {"type": "string"}, "description": "term: related history event ids."},
         "aliases": {
             "type": "object", "additionalProperties": False,
@@ -2176,7 +2200,7 @@ _PERSON_NARROW_KEYS = (
 )
 _TERM_NARROW_KEYS = (
     "sortOrder", "term", "original", "period",
-    "category", "blurb", "definition", "body", "aliases", "people", "events", "parentId", "evidence", "expectedRevision",
+    "category", "blurb", "definition", "body", "aliases", "people", "peopleRelations", "events", "parentId", "evidence", "expectedRevision",
 )
 # Create fills the card's source list from the top-level citations. An update
 # is usually partial, so it must leave the stored list alone unless the caller

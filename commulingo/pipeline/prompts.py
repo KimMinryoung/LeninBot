@@ -42,6 +42,10 @@ A term's card description is two fields read as one: blurb, a single sentence sa
 thing is, and definition, the summary after it that never repeats the blurb's sentence. Writing
 or rewriting the description means sending both; their shared ceiling and the blurb's own limits
 are in the field schema.
+A term's people are those its text names as taking part. For each person a patch adds to people,
+peopleRelations states that person's part in one short line (an office, an act, an outcome) and,
+where the text gives one, a sentence with the date or result; leave out a person the text says
+nothing about.
 Aliases drive automatic links. An alias names only its own entry (its own name, a variant
 spelling, abbreviation or transliteration), never a common noun or generic institution name
 that another country or context also uses (최고사령부, 국방위원회, 제2공화국, 6조, 집단농장);
