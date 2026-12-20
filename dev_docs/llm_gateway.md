@@ -89,6 +89,15 @@ record_llm_call(surface=..., caller=..., model=..., tokens_in=..., tokens_out=..
 지점이므로 클라이언트가 DB를 읽을 이유가 없어졌다. `/health`에 `audit_sink`
 필드가 붙지만 상태 코드에는 영향 없다: DB 장애가 LLM 트래픽을 막으면 안 된다.
 
+감사 롤 연결 풀은 `AUDIT_DB_POOL_MAX`(기본 3)개다. psycopg2 풀은 빈 연결이 없으면
+기다리지 않고 `connection pool exhausted`를 던지므로, `_SinkConn`이 같은 수의
+슬롯(`_sink_slots`)에서 최대 `SINK_POOL_WAIT_SECONDS`(10초) 기다린 뒤 연결을 받는다.
+클라이언트의 `_today_spend`는 이벤트 루프 밖에서도 조회를 한 번에 하나만 한다
+(`_spend_refresh_lock`): 캐시가 함께 낡은 워커 스레드들은 첫 조회의 답을 기다려 쓴다.
+2026-12-20, 워커 8개짜리 `llm.adhoc` 배치에서 60초 캐시가 만료될 때마다 스레드들이
+동시에 조회해 풀 3개를 넘겼고 `/audit/spend/today`가 503을 냈다(그 호출들은 예산
+검사를 건너뛰었다; 감사 행 INSERT는 실패하지 않았다).
+
 클라이언트 쪽: POST 타임아웃 3초, 연결 실패는 0.5초 후 1회 재시도(프록시
 재시작 블립 흡수), 4xx는 재시도 없음. 실패 첫 회 WARNING, 반복은 DEBUG.
 systemd 밖 프로세스(INVOCATION_ID 없음)가 낸 LLM 행은 `label`에 ` [adhoc]`이

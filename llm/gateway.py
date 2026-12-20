@@ -309,6 +309,7 @@ def estimate_cost_usd(
 
 _SPEND_CACHE_TTL_SEC = 60.0
 _spend_lock = threading.Lock()
+_spend_refresh_lock = threading.Lock()
 _spend_cache: dict[str, float] | None = None
 _spend_cache_at = 0.0
 
@@ -330,7 +331,14 @@ def _today_spend() -> dict[str, float] | None:
         import asyncio
         asyncio.get_running_loop()
     except RuntimeError:
-        return _refresh_today_spend()
+        # One lookup at a time: worker threads that find the cache stale together
+        # wait for the first one's answer. Eight at once exhausted the proxy's
+        # three audit connections and came back 503 (2026-12-20).
+        with _spend_refresh_lock:
+            with _spend_lock:
+                if _spend_cache is not None and time.monotonic() - _spend_cache_at < _SPEND_CACHE_TTL_SEC:
+                    return _spend_cache
+            return _refresh_today_spend()
     _start_spend_refresh()
     return cached
 

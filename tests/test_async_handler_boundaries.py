@@ -3,6 +3,7 @@ import asyncio
 import json
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -104,6 +105,29 @@ class SpendLookupTests(unittest.IsolatedAsyncioTestCase):
                     break
                 await asyncio.sleep(0.01)
             self.assertEqual(gw._today_spend(), {"claude": 3.0})
+        self.assertEqual(len(calls), 1)
+
+
+class SpendLookupThreadTests(unittest.TestCase):
+    def test_worker_threads_share_one_lookup(self):
+        import llm.gateway as gw
+        calls, results = [], []
+
+        def slow_spend():
+            calls.append(1)
+            time.sleep(0.1)
+            return {"deepseek": 1.0}
+
+        gw._spend_cache = None
+        self.addCleanup(setattr, gw, "_spend_cache", None)
+        with patch("ops.audit_sink.mode", return_value="db"), \
+                patch("ops.audit_sink.today_spend", side_effect=slow_spend):
+            threads = [threading.Thread(target=lambda: results.append(gw._today_spend())) for _ in range(8)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(5)
+        self.assertEqual(results, [{"deepseek": 1.0}] * 8)
         self.assertEqual(len(calls), 1)
 
 

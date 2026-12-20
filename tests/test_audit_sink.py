@@ -12,6 +12,8 @@ import sys
 import unittest
 import urllib.error
 import tempfile
+import threading
+import time
 import logging
 from pathlib import Path
 from types import SimpleNamespace
@@ -65,6 +67,56 @@ class NormalizeTests(unittest.TestCase):
             self.assertTrue(sql.startswith(f"INSERT INTO {spec['table']} ("))
             for col in spec["columns"]:
                 self.assertIn(f"%({col})s", sql)
+
+
+class SinkPoolWaitTests(unittest.TestCase):
+    """A burst beyond maxconn queues for a connection instead of failing."""
+
+    class _Pool:
+        def __init__(self):
+            self.out, self.peak, self.lock = 0, 0, threading.Lock()
+
+        def getconn(self):
+            with self.lock:
+                if self.out >= 1:
+                    raise RuntimeError("connection pool exhausted")
+                self.out += 1
+                self.peak = max(self.peak, self.out)
+            return SimpleNamespace(closed=False, commit=lambda: None, rollback=lambda: None)
+
+        def putconn(self, conn, close=False):
+            with self.lock:
+                self.out -= 1
+
+    def test_callers_wait_for_a_slot(self):
+        pool, errors = self._Pool(), []
+
+        def use():
+            try:
+                with audit_sink._SinkConn():
+                    time.sleep(0.02)
+            except Exception as e:
+                errors.append(e)
+
+        with patch.object(audit_sink, "_sink_pool_get", return_value=pool), \
+                patch.object(audit_sink, "_sink_slots", threading.BoundedSemaphore(1)):
+            threads = [threading.Thread(target=use) for _ in range(6)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(5)
+        self.assertEqual(errors, [])
+        self.assertEqual((pool.peak, pool.out), (1, 0))
+
+    def test_gives_up_after_the_wait(self):
+        pool = self._Pool()
+        with patch.object(audit_sink, "_sink_pool_get", return_value=pool), \
+                patch.object(audit_sink, "_sink_slots", threading.BoundedSemaphore(1)), \
+                patch.object(audit_sink, "SINK_POOL_WAIT_SECONDS", 0.05):
+            with audit_sink._SinkConn():
+                with self.assertRaises(TimeoutError):
+                    audit_sink._SinkConn().__enter__()
+        self.assertEqual(pool.out, 0)
 
 
 class ModeTests(unittest.TestCase):

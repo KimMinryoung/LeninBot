@@ -203,6 +203,11 @@ def mode() -> str:
 
 _sink_pool = None
 _sink_pool_lock = threading.Lock()
+# psycopg2's pool raises "connection pool exhausted" instead of waiting, so a
+# burst of requests beyond maxconn failed with 503 (2026-12-20). Callers queue
+# on these slots for a connection, up to SINK_POOL_WAIT_SECONDS.
+_sink_slots: threading.BoundedSemaphore | None = None
+SINK_POOL_WAIT_SECONDS = 10.0
 
 
 def sink_role_configured() -> bool:
@@ -213,7 +218,7 @@ def sink_role_configured() -> bool:
 def _sink_pool_get():
     """Connection pool for the INSERT-only audit role; None when the role is
     not configured (callers fall back to db.get_conn)."""
-    global _sink_pool
+    global _sink_pool, _sink_slots
     if not sink_role_configured():
         return None
     if _sink_pool is None:
@@ -221,8 +226,10 @@ def _sink_pool_get():
             if _sink_pool is None:
                 from psycopg2 import pool
                 from secrets_loader import get_secret
+                maxconn = max(1, int(os.getenv("AUDIT_DB_POOL_MAX", "3")))
+                _sink_slots = threading.BoundedSemaphore(maxconn)
                 _sink_pool = pool.ThreadedConnectionPool(
-                    minconn=1, maxconn=int(os.getenv("AUDIT_DB_POOL_MAX", "3")),
+                    minconn=1, maxconn=maxconn,
                     host=os.getenv("DB_HOST"), port=int(os.getenv("DB_PORT", "5432")),
                     dbname=os.getenv("DB_NAME", "postgres"), user=os.getenv("AUDIT_DB_USER"),
                     password=get_secret("AUDIT_DB_PASSWORD"), sslmode=os.getenv("DB_SSL", "prefer"),
@@ -241,11 +248,17 @@ class _SinkConn:
             from db import get_conn
             self._cm = get_conn()
             return self._cm.__enter__()
-        self._pool, self._cm = p, None
-        self._conn = p.getconn()
-        if self._conn.closed:
-            p.putconn(self._conn, close=True)
+        self._pool, self._cm, self._slots = p, None, _sink_slots
+        if not self._slots.acquire(timeout=SINK_POOL_WAIT_SECONDS):
+            raise TimeoutError(f"audit sink: no free connection after {SINK_POOL_WAIT_SECONDS:.0f}s")
+        try:
             self._conn = p.getconn()
+            if self._conn.closed:
+                p.putconn(self._conn, close=True)
+                self._conn = p.getconn()
+        except BaseException:
+            self._slots.release()
+            raise
         return self._conn
 
     def __exit__(self, exc_type, exc, tb):
@@ -257,7 +270,10 @@ class _SinkConn:
             else:
                 self._conn.rollback()
         finally:
-            self._pool.putconn(self._conn)
+            try:
+                self._pool.putconn(self._conn)
+            finally:
+                self._slots.release()
         return False
 
 
