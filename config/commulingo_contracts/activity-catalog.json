@@ -2954,7 +2954,7 @@
       "kind": "force",
       "label": {
         "ko": "프랑스 노동총동맹",
-        "en": "General Confederation of Labour (CGT, France)"
+        "en": "General Confederation of Labour (France) (CGT)"
       },
       "countryCode": "france",
       "icon": "flag",
@@ -2965,6 +2965,9 @@
           1895,
           null
         ]
+      ],
+      "termIds": [
+        "general-confederation-of-labour-france"
       ]
     },
     {
@@ -3001,6 +3004,9 @@
           1941,
           1945
         ]
+      ],
+      "termIds": [
+        "greek-national-liberation-front-eam"
       ]
     },
     {
@@ -3019,6 +3025,9 @@
           1942,
           1945
         ]
+      ],
+      "termIds": [
+        "greek-peoples-liberation-army-elas"
       ]
     },
     {
@@ -14905,6 +14914,1554 @@
         [
           1962,
           2002
+        ]
+      ]
+    },
+    {
+      "id": "party-greek-eda",
+      "kind": "party",
+      "label": {
+        "ko": "통합민주좌파",
+        "en": "United Democratic Left (EDA)"
+      },
+      "termIds": [
+        "united-democratic-left-greece"
+      ],
+      "countryCode": "greece",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in United Democratic Left (EDA). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1951,
+          1992
+        ]
+      ]
+    },
+    {
+      "id": "party-greek-ere",
+      "kind": "party",
+      "label": {
+        "ko": "국민급진연합",
+        "en": "National Radical Union (ERE)"
+      },
+      "termIds": [
+        "national-radical-union-greece"
+      ],
+      "countryCode": "greece",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in National Radical Union (ERE). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1956,
+          1967
+        ]
+      ]
+    },
+    {
+      "id": "party-greek-new-democracy",
+      "kind": "party",
+      "label": {
+        "ko": "신민주주의당",
+        "en": "New Democracy (Greece)"
+      },
+      "termIds": [
+        "new-democracy-greece"
+      ],
+      "countryCode": "greece",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in New Democracy (Greece). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1974,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "greek-pak",
+      "kind": "force",
+      "label": {
+        "ko": "범그리스 해방운동",
+        "en": "Panhellenic Liberation Movement (PAK)"
+      },
+      "termIds": [
+        "panhellenic-liberation-movement-pak"
+      ],
+      "countryCode": "greece",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Panhellenic Liberation Movement (PAK). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1968,
+          1974
+        ]
+      ]
+    },
+    {
+      "id": "greek-pam",
+      "kind": "force",
+      "label": {
+        "ko": "범그리스 반독재전선",
+        "en": "Panhellenic Anti-Dictatorship Front (PAM)"
+      },
+      "termIds": [
+        "panhellenic-antidictatorship-front-pam"
+      ],
+      "countryCode": "greece",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Panhellenic Anti-Dictatorship Front (PAM). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1967,
+          1974
+        ]
+      ]
+    },
+    {
+      "id": "greek-national-resistance-1967",
+      "kind": "force",
+      "label": {
+        "ko": "그리스 저항 (1967)",
+        "en": "Greek Resistance (1967)"
+      },
+      "termIds": [
+        "national-resistance-greece-1967"
+      ],
+      "countryCode": "greece",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in National Resistance (Greece). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1967,
+          1968
+        ]
+      ]
+    },
+    {
+      "id": "state-cyprus",
+      "kind": "state",
+      "label": {
+        "ko": "키프로스 국가기관",
+        "en": "Cyprus state institutions"
+      },
+      "countryCode": "cyprus",
+      "icon": "landmark",
+      "criteria": "Actual service for the state or its armed forces. Citizenship, ethnicity, residence, academic subject or opposition to the state does NOT qualify."
+    },
+    {
+      "id": "portuguese-mfa",
+      "kind": "force",
+      "label": {
+        "ko": "국군운동 (포르투갈)",
+        "en": "Armed Forces Movement (MFA, Portugal)"
+      },
+      "termIds": [
+        "armed-forces-movement-portugal"
+      ],
+      "countryCode": "portugal",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, leadership or organizational activity in the Portuguese Armed Forces Movement (MFA, 1973–1982), including the captains' movement of 1973–1974 and its coordinating bodies. Being a Portuguese officer, serving in the post-1974 state or sympathising with the revolution does NOT qualify.",
+      "periods": [
+        [
+          1973,
+          1982
+        ]
+      ]
+    },
+    {
+      "id": "party-portuguese-socialist",
+      "kind": "party",
+      "label": {
+        "ko": "포르투갈 사회당",
+        "en": "Socialist Party (PS, Portugal)"
+      },
+      "termIds": [
+        "socialist-party-portugal"
+      ],
+      "countryCode": "portugal",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Portuguese Socialist Party (PS), including its forerunner Portuguese Socialist Action (ASP, 1964–1973). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1964,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-portuguese-national-union",
+      "kind": "party",
+      "label": {
+        "ko": "국민연합 (포르투갈)",
+        "en": "National Union (UN/ANP, Portugal)"
+      },
+      "termIds": [
+        "national-union-portugal"
+      ],
+      "countryCode": "portugal",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the National Union (União Nacional, renamed Acção Nacional Popular in 1970), the single party of the Estado Novo. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1930,
+          1974
+        ]
+      ]
+    },
+    {
+      "id": "party-portuguese-prd",
+      "kind": "party",
+      "label": {
+        "ko": "민주쇄신당 (포르투갈)",
+        "en": "Democratic Renewal Party (PRD, Portugal)"
+      },
+      "termIds": [
+        "democratic-renewal-party-portugal"
+      ],
+      "countryCode": "portugal",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Portuguese Democratic Renewal Party (PRD). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1985,
+          2000
+        ]
+      ]
+    },
+    {
+      "id": "party-portuguese-fup",
+      "kind": "party",
+      "label": {
+        "ko": "민중통일세력 (포르투갈)",
+        "en": "Popular Unity Force (FUP, Portugal)"
+      },
+      "termIds": [
+        "popular-unity-force-portugal"
+      ],
+      "countryCode": "portugal",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Portuguese Popular Unity Force (FUP). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1980,
+          2004
+        ]
+      ]
+    },
+    {
+      "id": "greek-democratic-army",
+      "kind": "military",
+      "label": {
+        "ko": "그리스 민주군",
+        "en": "Democratic Army of Greece (DSE)"
+      },
+      "termIds": [
+        "democratic-army-of-greece"
+      ],
+      "countryCode": "greece",
+      "icon": "swords",
+      "parentId": null,
+      "criteria": "Only documented service in the Democratic Army of Greece (DSE), the army the Communist Party of Greece founded in October 1946 (General Headquarters of Partisans, named DSE in December 1946) and that fought the Greek Civil War until 1949. Civil posts in the Provisional Democratic Government belong to greek-provisional-democratic-government; party posts and membership to party-greek-communist; wartime ELAS service (1942-1945) to greek-elas. Never infer affiliation from nationality, residence, persecution or ideology.",
+      "periods": [
+        [
+          1946,
+          1949
+        ]
+      ]
+    },
+    {
+      "id": "greek-provisional-democratic-government",
+      "kind": "force",
+      "label": {
+        "ko": "임시민주정부 (그리스)",
+        "en": "Provisional Democratic Government (Greece)"
+      },
+      "termIds": [
+        "provisional-democratic-government-greece"
+      ],
+      "countryCode": "greece",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented office in the Provisional Democratic Government that the Communist Party of Greece declared in December 1947 and that was dissolved in exile in October 1950 (chairman, ministers). Not the Kingdom of Greece (state-greece). Military service in its army belongs to greek-democratic-army. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1947,
+          1950
+        ]
+      ]
+    },
+    {
+      "id": "party-greek-peoples",
+      "kind": "party",
+      "label": {
+        "ko": "인민당 (그리스)",
+        "en": "People's Party (Greece)"
+      },
+      "termIds": [
+        "peoples-party-greece"
+      ],
+      "countryCode": "greece",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, candidacy for or office in the Greek People's Party (Laikon Komma) founded by Dimitrios Gounaris in 1920 and dissolved by Konstantinos Tsaldaris in 1958, including its leadership of the United Alignment of Nationalists in 1946. Not the Greek Rally or the National Radical Union. Never infer affiliation from royalism, nationality or ideology.",
+      "periods": [
+        [
+          1920,
+          1958
+        ]
+      ]
+    },
+    {
+      "id": "party-us-black-panther",
+      "icon": "flag",
+      "kind": "party",
+      "label": {
+        "ko": "흑표당",
+        "en": "Black Panther Party"
+      },
+      "periods": [
+        [
+          1966,
+          1982
+        ]
+      ],
+      "termIds": [
+        "black-panther-party"
+      ],
+      "criteria": "Only documented membership, leadership or organizational activity in the Black Panther Party (Black Panther Party for Self-Defense, 1966–1982). Never infer affiliation from nationality, residence, race or ideology.",
+      "parentId": null,
+      "countryCode": "usa"
+    },
+    {
+      "id": "party-italian-radical",
+      "kind": "party",
+      "label": {
+        "ko": "급진당 (이탈리아)",
+        "en": "Radical Party (Italy)"
+      },
+      "termIds": [
+        "italian-radical-party"
+      ],
+      "countryCode": "italy",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Italian Radical Party (Partito Radicale, 1955–1989). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1955,
+          1989
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-psn",
+      "kind": "party",
+      "label": {
+        "ko": "니카라과 사회당",
+        "en": "Nicaraguan Socialist Party (PSN)"
+      },
+      "termIds": [
+        "nicaraguan-socialist-party"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Nicaraguan Socialist Party (PSN). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1944,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-pln",
+      "kind": "party",
+      "label": {
+        "ko": "민족자유당 (니카라과)",
+        "en": "Nationalist Liberal Party of Nicaragua (PLN)"
+      },
+      "termIds": [
+        "nationalist-liberal-party-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Nationalist Liberal Party of Nicaragua (PLN). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1912,
+          1979
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-udel",
+      "kind": "party",
+      "label": {
+        "ko": "민주해방연합 (니카라과)",
+        "en": "Democratic Union of Liberation (UDEL)"
+      },
+      "termIds": [
+        "democratic-union-of-liberation-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Democratic Union of Liberation (UDEL). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1974,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-mdn",
+      "kind": "party",
+      "label": {
+        "ko": "니카라과 민주운동",
+        "en": "Nicaraguan Democratic Movement (MDN)"
+      },
+      "termIds": [
+        "nicaraguan-democratic-movement"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Nicaraguan Democratic Movement (MDN). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1978,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-los-doce",
+      "kind": "party",
+      "label": {
+        "ko": "12인 그룹 (니카라과)",
+        "en": "Group of Twelve (Los Doce)"
+      },
+      "termIds": [
+        "group-of-twelve-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Group of Twelve (Los Doce). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1977,
+          1979
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-contras",
+      "kind": "force",
+      "label": {
+        "ko": "콘트라 (니카라과)",
+        "en": "Contras"
+      },
+      "termIds": [
+        "contras-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "swords",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Contras. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1979,
+          1990
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-mrs",
+      "kind": "party",
+      "label": {
+        "ko": "산디니스타 혁신운동",
+        "en": "Sandinista Renovation Movement (MRS)"
+      },
+      "termIds": [
+        "sandinista-renovation-movement"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Sandinista Renovation Movement (MRS). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1995,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-iranian-tudeh",
+      "kind": "party",
+      "label": {
+        "ko": "이란 투데당",
+        "en": "Tudeh Party of Iran"
+      },
+      "termIds": [
+        "tudeh-party-of-iran"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Tudeh Party of Iran (from 1941); not its youth organization alone. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1941,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "iranian-fedai-guerrillas",
+      "kind": "force",
+      "label": {
+        "ko": "이란 인민 페다이 게릴라 조직",
+        "en": "Organization of Iranian People's Fedai Guerrillas"
+      },
+      "termIds": [
+        "organization-of-iranian-peoples-fedai-guerrillas"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Organization of Iranian People's Fedai Guerrillas (formed 1971) and the founding circles that merged into it, until its 1980 split. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1964,
+          1980
+        ]
+      ]
+    },
+    {
+      "id": "iranian-mojahedin",
+      "kind": "force",
+      "label": {
+        "ko": "이란 인민 모자헤딘 조직",
+        "en": "People's Mojahedin Organization of Iran (MEK)"
+      },
+      "termIds": [
+        "peoples-mojahedin-organization-of-iran"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the People's Mojahedin Organization of Iran (MEK, from 1965). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1965,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-iranian-national-front",
+      "kind": "party",
+      "label": {
+        "ko": "국민전선 (이란)",
+        "en": "National Front (Iran)"
+      },
+      "termIds": [
+        "national-front-iran"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the National Front of Iran (founded by Mosaddegh in 1949), including its student organizations. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1949,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-iranian-freedom-movement",
+      "kind": "party",
+      "label": {
+        "ko": "이란 자유운동",
+        "en": "Freedom Movement of Iran"
+      },
+      "termIds": [
+        "freedom-movement-of-iran"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Freedom Movement (Liberation Movement) of Iran (from 1961). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1961,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-iranian-islamic-republican",
+      "kind": "party",
+      "label": {
+        "ko": "이슬람 공화당 (이란)",
+        "en": "Islamic Republican Party (Iran)"
+      },
+      "termIds": [
+        "islamic-republican-party-iran"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Islamic Republican Party of Iran (1979–1987). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1979,
+          1987
+        ]
+      ]
+    },
+    {
+      "id": "party-indonesian-national",
+      "kind": "party",
+      "label": {
+        "ko": "인도네시아 국민당",
+        "en": "Indonesian National Party"
+      },
+      "termIds": [
+        "indonesian-national-party"
+      ],
+      "countryCode": "indonesia",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Indonesian National Party (Partai Nasional Indonesia, PNI: 1927–1931 and 1946–1973). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1927,
+          1931
+        ],
+        [
+          1946,
+          1973
+        ]
+      ]
+    },
+    {
+      "id": "party-algerian-peoples",
+      "kind": "party",
+      "label": {
+        "ko": "알제리 인민당",
+        "en": "Algerian People's Party (PPA)"
+      },
+      "termIds": [
+        "algerian-peoples-party"
+      ],
+      "countryCode": "algeria",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Algerian People's Party (PPA) that Messali Hadj founded on 11 March 1937 to succeed the North African Star, banned in 1939 and clandestine thereafter, including its clandestine Special Organisation (OS). Legal activity from October 1946 under the MTLD belongs to party-algerian-mtld. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1937,
+          1946
+        ]
+      ]
+    },
+    {
+      "id": "party-algerian-mtld",
+      "kind": "party",
+      "label": {
+        "ko": "민주자유승리운동",
+        "en": "Movement for the Triumph of Democratic Liberties (MTLD, Algeria)"
+      },
+      "termIds": [
+        "movement-for-the-triumph-of-democratic-liberties"
+      ],
+      "countryCode": "algeria",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, candidacy or office in the Movement for the Triumph of Democratic Liberties (MTLD), founded in October 1946 as the legal front of the banned PPA and dissolved by the French government on 5 November 1954. Not the FLN (party-algerian-fln) or Messali Hadj's later MNA (party-algerian-mna). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1946,
+          1954
+        ]
+      ]
+    },
+    {
+      "id": "party-algerian-mna",
+      "kind": "party",
+      "label": {
+        "ko": "알제리 민족운동 (MNA)",
+        "en": "Algerian National Movement (MNA)"
+      },
+      "termIds": [
+        "algerian-national-movement-mna"
+      ],
+      "countryCode": "algeria",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the Algerian National Movement (MNA) that Messali Hadj founded in December 1954 as a rival to the FLN. Not the Algerian national movement in the general sense. Never infer affiliation from nationality, residence, Messalist sympathy or ideology.",
+      "periods": [
+        [
+          1954,
+          1962
+        ]
+      ]
+    },
+    {
+      "id": "party-algerian-udma",
+      "kind": "party",
+      "label": {
+        "ko": "알제리 선언 민주연합",
+        "en": "Democratic Union of the Algerian Manifesto (UDMA)"
+      },
+      "termIds": [
+        "democratic-union-of-the-algerian-manifesto"
+      ],
+      "countryCode": "algeria",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership, candidacy or office in the Democratic Union of the Algerian Manifesto (UDMA) that Ferhat Abbas founded in 1946 and dissolved on 25 April 1956 when he announced his joining the FLN. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1946,
+          1956
+        ]
+      ]
+    },
+    {
+      "id": "party-iranian-peykar",
+      "kind": "party",
+      "label": {
+        "ko": "페이카르",
+        "en": "Peykar"
+      },
+      "termIds": [
+        "peykar-iran"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Peykar (the Organization of Struggle for the Emancipation of the Working Class, declared 7 December 1978, destroyed 1981–1982) or in the Marxist faction of the Mojahedin from 1975 that became it. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1975,
+          1982
+        ]
+      ]
+    },
+    {
+      "id": "party-iranian-fedaian-majority",
+      "kind": "party",
+      "label": {
+        "ko": "이란 인민 페다이 조직 (다수파)",
+        "en": "Organization of Iranian People's Fedaian (Majority)"
+      },
+      "termIds": [
+        "organization-of-iranian-peoples-fedaian-majority"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Majority faction of the Fedai after the 1980 split; earlier Fedai Guerrilla activity belongs to iranian-fedai-guerrillas. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1980,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-iranian-ncri",
+      "kind": "party",
+      "label": {
+        "ko": "이란 국민저항평의회",
+        "en": "National Council of Resistance of Iran"
+      },
+      "termIds": [
+        "national-council-of-resistance-of-iran"
+      ],
+      "countryCode": "iran",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or leadership in the National Council of Resistance of Iran (founded in Paris in 1981) itself; membership of a member organization such as the MEK alone does not count. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1981,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-north-african-star",
+      "kind": "party",
+      "label": {
+        "ko": "북아프리카의 별",
+        "en": "North African Star (ENA)"
+      },
+      "termIds": [
+        "north-african-star"
+      ],
+      "countryCode": "algeria",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented membership or office in the North African Star (Étoile nord-africaine, ENA), the Algerian nationalist organisation founded in Paris in 1926, dissolved in November 1929, re-founded in May 1933 and dissolved again in January 1937. Its successor from March 1937 is party-algerian-peoples. Never infer affiliation from nationality, emigrant residence in France or ideology.",
+      "periods": [
+        [
+          1926,
+          1937
+        ]
+      ]
+    },
+    {
+      "id": "indonesian-gerwani",
+      "kind": "force",
+      "label": {
+        "ko": "게르와니",
+        "en": "Gerwani (Indonesian Women's Movement)"
+      },
+      "termIds": [
+        "gerwani"
+      ],
+      "countryCode": "indonesia",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented office or membership in Gerwani (Gerwis from June 1950, Gerwani from 1954 until its ban in 1965), the PKI-aligned Indonesian women's organisation. Never infer affiliation from nationality, residence or ideology. Being a victim of the army's 1965 accusations against Gerwani does not qualify.",
+      "periods": [
+        [
+          1950,
+          1965
+        ]
+      ]
+    },
+    {
+      "id": "indonesian-pemuda-rakjat",
+      "kind": "force",
+      "label": {
+        "ko": "인민청년단 (인도네시아)",
+        "en": "Pemuda Rakjat (People's Youth)"
+      },
+      "termIds": [
+        "pemuda-rakjat"
+      ],
+      "countryCode": "indonesia",
+      "icon": "flag",
+      "parentId": "party-indonesian-communist",
+      "criteria": "Only documented office or membership in Pemuda Rakjat, the PKI youth wing (from its renaming of Pesindo in November 1950 until its ban in 1965). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1950,
+          1965
+        ]
+      ]
+    },
+    {
+      "id": "indonesian-sobsi",
+      "kind": "force",
+      "label": {
+        "ko": "전인도네시아 노동자 중앙조직 (SOBSI)",
+        "en": "Central All-Indonesian Workers Organization (SOBSI)"
+      },
+      "termIds": [
+        "sobsi"
+      ],
+      "countryCode": "indonesia",
+      "icon": "flag",
+      "parentId": "labor-union",
+      "criteria": "Only documented office, staff work or membership in SOBSI, the Indonesian trade union federation of November 1946 to its ban in 1965, or one of its affiliated unions. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1946,
+          1965
+        ]
+      ]
+    },
+    {
+      "id": "indonesian-bti",
+      "kind": "force",
+      "label": {
+        "ko": "인도네시아 농민전선 (BTI)",
+        "en": "Peasants Front of Indonesia (BTI)"
+      },
+      "termIds": [
+        "barisan-tani-indonesia"
+      ],
+      "countryCode": "indonesia",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented office or membership in the Barisan Tani Indonesia, the peasant organisation of November 1945 to its ban in 1965. Never infer affiliation from nationality, residence or ideology. Being a peasant or taking part in land seizures alone does not qualify.",
+      "periods": [
+        [
+          1945,
+          1965
+        ]
+      ]
+    },
+    {
+      "id": "indonesian-lekra",
+      "kind": "institution",
+      "label": {
+        "ko": "레크라 (인민문화연구소)",
+        "en": "Lekra (Institute for People's Culture)"
+      },
+      "termIds": [
+        "lekra"
+      ],
+      "countryCode": "indonesia",
+      "icon": "landmark",
+      "parentId": null,
+      "criteria": "Only documented membership or office in Lekra, the Indonesian cultural organisation of August 1950 to its ban in 1965. Writers or artists merely published in PKI papers or sympathetic to it do not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1950,
+          1965
+        ]
+      ]
+    },
+    {
+      "id": "party-indonesian-nu",
+      "kind": "party",
+      "label": {
+        "ko": "나흐다툴 울라마",
+        "en": "Nahdlatul Ulama (NU)"
+      },
+      "termIds": [
+        "nahdlatul-ulama"
+      ],
+      "countryCode": "indonesia",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented office or membership in Nahdlatul Ulama, the Indonesian traditionalist Islamic organisation founded in 1926, including its period as a political party (1952–1973). Being a Muslim, attending an NU school or religious study alone does not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1926,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "indonesian-ansor",
+      "kind": "force",
+      "label": {
+        "ko": "안소르 청년운동",
+        "en": "Ansor Youth Movement (GP Ansor)"
+      },
+      "termIds": [
+        "ansor-youth-movement"
+      ],
+      "countryCode": "indonesia",
+      "icon": "flag",
+      "parentId": "party-indonesian-nu",
+      "criteria": "Only documented office or membership in the Ansor Youth Movement, the youth wing of Nahdlatul Ulama (1934 onward), or its paramilitary arm Banser. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1934,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "indonesian-kami",
+      "kind": "force",
+      "label": {
+        "ko": "인도네시아 대학생 행동전선 (KAMI)",
+        "en": "Indonesian Students Action Front (KAMI)"
+      },
+      "termIds": [
+        "kami-indonesia"
+      ],
+      "countryCode": "indonesia",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented office or membership in KAMI, the anti-communist student front formed in Jakarta in October 1965. University enrolment or joining a demonstration alone does not qualify. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1965,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-fao",
+      "kind": "party",
+      "label": {
+        "ko": "광역반대전선",
+        "en": "Broad Opposition Front (FAO)"
+      },
+      "termIds": [
+        "broad-opposition-front-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Broad Opposition Front (FAO). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1978,
+          1979
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-mpu",
+      "kind": "party",
+      "label": {
+        "ko": "인민연합운동",
+        "en": "United People's Movement (MPU)"
+      },
+      "termIds": [
+        "united-peoples-movement-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in United People's Movement (MPU). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1978,
+          1979
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-fpn",
+      "kind": "party",
+      "label": {
+        "ko": "민족애국전선 (니카라과)",
+        "en": "National Patriotic Front (FPN)"
+      },
+      "termIds": [
+        "national-patriotic-front-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in National Patriotic Front (FPN). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1979,
+          1979
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-uno",
+      "kind": "party",
+      "label": {
+        "ko": "국민야당연합 (니카라과)",
+        "en": "National Opposition Union (UNO)"
+      },
+      "termIds": [
+        "national-opposition-union-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in National Opposition Union (UNO). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1989,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "nicaraguan-arde",
+      "kind": "force",
+      "label": {
+        "ko": "혁명 민주동맹",
+        "en": "Democratic Revolutionary Alliance (ARDE)"
+      },
+      "termIds": [
+        "democratic-revolutionary-alliance-nicaragua"
+      ],
+      "countryCode": "nicaragua",
+      "icon": "swords",
+      "parentId": "nicaraguan-contras",
+      "criteria": "Only documented service, membership or organizational activity in Democratic Revolutionary Alliance (ARDE). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1982,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-dutch-arp",
+      "kind": "party",
+      "label": {
+        "ko": "반혁명당 (네덜란드)",
+        "en": "Anti-Revolutionary Party (Netherlands) (ARP)"
+      },
+      "termIds": [
+        "anti-revolutionary-party-netherlands"
+      ],
+      "countryCode": "netherlands",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Dutch Anti-Revolutionary Party (ARP). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1879,
+          1980
+        ]
+      ]
+    },
+    {
+      "id": "party-spanish-ucd",
+      "kind": "party",
+      "label": {
+        "ko": "민주중도연합",
+        "en": "Union of the Democratic Centre (UCD)"
+      },
+      "termIds": [
+        "union-of-the-democratic-centre-spain"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Union of the Democratic Centre (UCD). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1977,
+          1983
+        ]
+      ]
+    },
+    {
+      "id": "party-spanish-ap",
+      "kind": "party",
+      "label": {
+        "ko": "국민동맹 (스페인)",
+        "en": "People's Alliance (AP)"
+      },
+      "termIds": [
+        "peoples-alliance-spain"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in People's Alliance (AP). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1976,
+          1989
+        ]
+      ]
+    },
+    {
+      "id": "party-catalan-psuc",
+      "kind": "party",
+      "label": {
+        "ko": "카탈루냐 통합사회당",
+        "en": "Unified Socialist Party of Catalonia (PSUC)"
+      },
+      "termIds": [
+        "unified-socialist-party-of-catalonia"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Unified Socialist Party of Catalonia (PSUC). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1936,
+          1997
+        ]
+      ]
+    },
+    {
+      "id": "spanish-ccoo",
+      "kind": "force",
+      "label": {
+        "ko": "노동자위원회 (스페인)",
+        "en": "Workers' Commissions (CCOO)"
+      },
+      "termIds": [
+        "workers-commissions-spain"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Workers' Commissions (CCOO). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1962,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-belgian-pob",
+      "kind": "party",
+      "label": {
+        "ko": "벨기에 노동당",
+        "en": "Belgian Workers' Party (POB/BWP)"
+      },
+      "termIds": [
+        "belgian-workers-party"
+      ],
+      "countryCode": "belgium",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Belgian Workers' Party (POB/BWP). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1885,
+          1940
+        ]
+      ]
+    },
+    {
+      "id": "spanish-ugt",
+      "kind": "force",
+      "label": {
+        "ko": "노동자총연맹 (스페인)",
+        "en": "General Union of Workers (UGT)"
+      },
+      "termIds": [
+        "ugt-spain"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Unión General de Trabajadores (UGT), the Spanish trade-union confederation. Never infer affiliation from nationality, residence, region or ideology.",
+      "periods": [
+        [
+          1888,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-basque-pnv",
+      "kind": "party",
+      "label": {
+        "ko": "바스크 민족주의당",
+        "en": "Basque Nationalist Party (EAJ-PNV)"
+      },
+      "termIds": [
+        "basque-nationalist-party"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Basque Nationalist Party (EAJ-PNV). Never infer affiliation from nationality, residence, region or ideology.",
+      "periods": [
+        [
+          1895,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "basque-eta",
+      "kind": "force",
+      "label": {
+        "ko": "ETA (바스크 조국과 자유)",
+        "en": "ETA (Basque Homeland and Liberty)"
+      },
+      "termIds": [
+        "eta-basque-homeland-and-liberty"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in ETA (Euskadi Ta Askatasuna), including its ETA(m) and ETA(pm) branches. Never infer affiliation from nationality, residence, region or ideology.",
+      "periods": [
+        [
+          1959,
+          2018
+        ]
+      ]
+    },
+    {
+      "id": "spanish-grapo",
+      "kind": "force",
+      "label": {
+        "ko": "GRAPO",
+        "en": "GRAPO (First of October Anti-Fascist Resistance Groups)"
+      },
+      "termIds": [
+        "grapo-spain"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in GRAPO (Grupos de Resistencia Antifascista Primero de Octubre). Never infer affiliation from nationality, residence, region or ideology.",
+      "periods": [
+        [
+          1975,
+          2007
+        ]
+      ]
+    },
+    {
+      "id": "party-spanish-fuerza-nueva",
+      "kind": "party",
+      "label": {
+        "ko": "푸에르사 누에바",
+        "en": "Fuerza Nueva"
+      },
+      "termIds": [
+        "fuerza-nueva-spain"
+      ],
+      "countryCode": "spain",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Fuerza Nueva party (1976-1982) or its youth wing Fuerza Joven. Never infer affiliation from nationality, residence, region or ideology.",
+      "periods": [
+        [
+          1976,
+          1982
+        ]
+      ]
+    },
+    {
+      "id": "party-indian-cpiml",
+      "kind": "party",
+      "label": {
+        "ko": "인도 공산당(마르크스-레닌주의)",
+        "en": "Communist Party of India (Marxist–Leninist)"
+      },
+      "termIds": [
+        "communist-party-of-india-marxist-leninist"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Communist Party of India (Marxist–Leninist) or an organisation that kept its name after the splits of 1971–1972. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1969,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-indian-cpi-maoist",
+      "kind": "party",
+      "label": {
+        "ko": "인도 공산당(마오주의)",
+        "en": "Communist Party of India (Maoist)"
+      },
+      "termIds": [
+        "communist-party-of-india-maoist"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in Communist Party of India (Maoist). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          2004,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "state-hyderabad",
+      "kind": "state",
+      "label": {
+        "ko": "하이데라바드 번왕국 국가기관",
+        "en": "Hyderabad State institutions"
+      },
+      "termIds": [
+        "hyderabad-state"
+      ],
+      "countryCode": "india",
+      "icon": "crown",
+      "parentId": null,
+      "criteria": "Documented service as ruler, minister, official or soldier of the princely state of Hyderabad (1724–1948). NOT opposition to it, residence in it, or service under the Indian state after September 1948.",
+      "periods": [
+        [
+          1724,
+          1948
+        ]
+      ]
+    },
+    {
+      "id": "party-majlis-ittehadul-muslimeen",
+      "kind": "party",
+      "label": {
+        "ko": "무슬림통일평의회",
+        "en": "Majlis-e-Ittehadul Muslimeen"
+      },
+      "termIds": [
+        "majlis-e-ittehadul-muslimeen"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Majlis-e-Ittehadul Muslimeen or its paramilitary wing, the Razakars. Never infer affiliation from religion, nationality, residence or ideology.",
+      "periods": [
+        [
+          1927,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "india-andhra-mahasabha",
+      "kind": "force",
+      "label": {
+        "ko": "안드라 대회",
+        "en": "Andhra Mahasabha"
+      },
+      "termIds": [
+        "andhra-mahasabha"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Andhra Mahasabha of Hyderabad State (first conference 1930) or its village branches, the sanghams. Never infer affiliation from nationality, residence, party membership or ideology.",
+      "periods": [
+        [
+          1930,
+          1951
+        ]
+      ]
+    },
+    {
+      "id": "india-aiks",
+      "kind": "force",
+      "label": {
+        "ko": "전인도농민조합",
+        "en": "All India Kisan Sabha (AIKS)"
+      },
+      "termIds": [
+        "all-india-kisan-sabha"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the All India Kisan Sabha founded in 1936, its provincial unions, and the two bodies that have kept the name since 1968. Never infer affiliation from nationality, residence, party membership or ideology.",
+      "periods": [
+        [
+          1936,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "india-aituc",
+      "kind": "force",
+      "label": {
+        "ko": "전인도노동조합회의",
+        "en": "All India Trade Union Congress (AITUC)"
+      },
+      "termIds": [
+        "all-india-trade-union-congress"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": "labor-union",
+      "criteria": "Only documented service, membership or organizational activity in the All India Trade Union Congress founded in 1920. Never infer affiliation from nationality, residence, party membership or ideology.",
+      "periods": [
+        [
+          1920,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "party-indian-pdf-hyderabad",
+      "kind": "party",
+      "label": {
+        "ko": "인민민주전선 (하이데라바드)",
+        "en": "People's Democratic Front (Hyderabad)"
+      },
+      "termIds": [
+        "peoples-democratic-front-hyderabad"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the People's Democratic Front of Hyderabad State, the front of the banned Communist Party of India in the elections of 1952. Never infer affiliation from nationality, residence, party membership or ideology.",
+      "periods": [
+        [
+          1951,
+          1952
+        ]
+      ]
+    },
+    {
+      "id": "party-indian-aicccr",
+      "kind": "party",
+      "label": {
+        "ko": "전인도 공산주의 혁명가 조정위원회",
+        "en": "All India Coordination Committee of Communist Revolutionaries"
+      },
+      "termIds": [
+        "all-india-coordination-committee-of-communist-revolutionaries"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the All India Coordination Committee of Communist Revolutionaries (November 1967 to April 1969). Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1967,
+          1969
+        ]
+      ]
+    },
+    {
+      "id": "party-indian-pwg",
+      "kind": "party",
+      "label": {
+        "ko": "인민전쟁그룹 (인도)",
+        "en": "People's War Group (India)"
+      },
+      "termIds": [
+        "peoples-war-group-india"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Communist Party of India (Marxist–Leninist) People's War. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1980,
+          2004
+        ]
+      ]
+    },
+    {
+      "id": "party-indian-mcc",
+      "kind": "party",
+      "label": {
+        "ko": "마오주의 공산주의자 센터",
+        "en": "Maoist Communist Centre"
+      },
+      "termIds": [
+        "maoist-communist-centre-india"
+      ],
+      "countryCode": "india",
+      "icon": "flag",
+      "parentId": null,
+      "criteria": "Only documented service, membership or organizational activity in the Maoist Communist Centre of India or the Dakshin Desh group from which it came. Never infer affiliation from nationality, residence or ideology.",
+      "periods": [
+        [
+          1969,
+          2004
         ]
       ]
     }
