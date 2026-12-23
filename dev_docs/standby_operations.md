@@ -8,7 +8,7 @@
 |---|---|
 | 호스트 | `ubuntu-4gb-hel1-2`, 2 vCPU / 3.8 GB / 38 GB |
 | 접속 | `ssh root@100.124.58.85` (tailnet 전용, 공인 인바운드 0) |
-| 컨테이너 | `leninbot-pg-standby` (primary와 **동일 이미지 digest**, PG 17.10) |
+| 컨테이너 | `leninbot-pg-standby` (primary와 **동일 이미지 digest**, PG 17.12, 2026-12-23 패치) |
 | compose | `/root/pgstandby/docker-compose.yml` |
 | 볼륨 | `leninbot_standby_pg_data` |
 | passfile | `/root/pgstandby/pgpass` (0600, uid 999) |
@@ -262,6 +262,28 @@ sudo tailscale set --snat-subnet-routes=false
 
 재발 방지로 `scripts/setup-session-limits.sh`가 대화형 세션에 cgroup 상한을 건다(`user-1000.slice`, high 6G / max 8G). leninbot 서비스는 `system.slice` 소속이라 영향받지 않는다. `scripts/watch-session-memory.sh --report`로 추이를 본다.
 
+## 패치 릴리스 올리기 (2026-12-23)
+
+PostgreSQL 패치 릴리스(17.x → 17.y)는 데이터 형식이 같아 이미지만 바꿔 다시 띄운다. 덤프도 재시드도 필요 없다.
+
+1. primary: frontend 저장소의 `ops/patch-datastore pg`(보기만) → `ops/patch-datastore pg --apply`. `pgvector/pgvector:pg17` 태그가 가리키는 새 이미지로 `leninbot-pg`만 다시 만든다(10~30초 중단, `--rollback`으로 직전 이미지). Redis는 `ops/patch-datastore redis`.
+2. primary가 쓰는 digest를 읽는다: `docker image inspect pgvector/pgvector:pg17 --format '{{join .RepoDigests "\n"}}'`.
+3. 스탠바이는 digest로 고정돼 있으므로 compose의 `image:` 줄을 그 digest로 바꾼다.
+
+```bash
+ssh root@100.124.58.85
+cd /root/pgstandby
+cp docker-compose.yml docker-compose.yml.before-patch
+sed -i 's#pgvector/pgvector@sha256:[0-9a-f]\{64\}#pgvector/pgvector@sha256:<새 digest>#' docker-compose.yml
+docker compose pull && docker compose up -d
+docker exec leninbot-pg-standby postgres -V
+```
+
+4. primary에서 `SELECT state, sent_lsn = replay_lsn FROM pg_stat_replication;`가 `streaming|t`인지 본다. 슬롯이 남아 있어 내려가 있던 동안의 변경은 자동으로 이어받는다.
+5. 이 문서의 digest(위 표와 아래 재시드의 `IMG=`)를 새 값으로 고친다.
+
+이미지에 든 확장 라이브러리가 함께 올라가면(2026-12-23: pgvector 0.8.5 → 1.0.0) primary의 해당 DB마다 `ALTER EXTENSION vector UPDATE;`를 돌린다. 카탈로그만 바뀌고 색인은 다시 만들지 않으며, 스탠바이에는 복제로 전해진다. pgvector 1.0은 HNSW 반복 색인 탐색(`hnsw.iterative_scan`)이 기본으로 켜진다: 거리 조건(`WHERE embedding <=> … < x`)을 쓰는 쿼리가 느려지면 `ALTER DATABASE … SET hnsw.iterative_scan = off;`로 끈다(지금 코드에는 그런 쿼리가 없다).
+
 ## 재시드 (슬롯이 무효화됐을 때)
 
 `check_replication_health.py`가 `wal_status=lost`를 보고하면 스탠바이가 `max_slot_wal_keep_size`(8 GB)를 초과해 뒤처진 것이다. primary는 무사하고 스탠바이만 다시 만들면 된다.
@@ -271,7 +293,7 @@ ssh root@100.124.58.85
 docker compose -f /root/pgstandby/docker-compose.yml down
 docker volume rm leninbot_standby_pg_data && docker volume create leninbot_standby_pg_data
 
-IMG=pgvector/pgvector@sha256:d2ef61f42ef767baa5a1475393303cc235bcd92febd9d7014eddb48b41f3bad0
+IMG=pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
 docker run --rm \
   -v leninbot_standby_pg_data:/var/lib/postgresql/data \
   -v /root/pgstandby/pgpass:/var/lib/postgresql/pgpass:ro \
