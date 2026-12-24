@@ -113,7 +113,7 @@ _NATIONALITY_CODES = frozenset({
     "guinea-bissau", "indonesia", "mozambique", "peru", "trinidad", "portugal",
     "brazil", "el-salvador", "grenada", "guyana", "nicaragua", "south-africa",
     "tanzania", "ireland", "slovakia", "czechoslovakia", "korea", "martinique",
-    "israel", "afghanistan",
+    "israel", "afghanistan", "chechnya", "ingushetia",
     "algeria", "andorra", "antigua-and-barbuda", "australia",
     "bahamas", "bahrain", "bangladesh", "barbados",
     "belize", "benin", "bhutan", "bolivia",
