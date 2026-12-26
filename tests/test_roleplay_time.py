@@ -105,6 +105,27 @@ class TimeAuthorizationTests(unittest.TestCase):
             with patch.object(timing, 'generate_detailed', return_value=result), self.assertRaises(ValueError):
                 turn.authorize('2시간 쉬어', initial(), [])
 
+    def test_rejected_output_gets_one_corrective_retry_that_names_the_problem(self):
+        good = dict(mode='discussion', transition='current', span='brief', time_scope='none',
+                    duration_minutes=0, corrections={}, appointment=None, reason='인물 기록 수정 요청')
+        bad = {**good, 'mode': 'correction'}  # a record fix is not a numeric correction
+        results = [SimpleNamespace(text=json.dumps(v), error_kind=None, truncated=False, latency_ms=1) for v in (bad, good)]
+        with patch.object(timing, 'generate_detailed', side_effect=results) as generate, self.assertLogs(timing.logger, 'WARNING'):
+            auth = turn.authorize('(그 간수 이름 정보 수정해)', initial(), [])
+        self.assertEqual(auth['labels']['mode'], 'discussion')
+        self.assertEqual(generate.call_count, 2)
+        self.assertNotIn('rejected_previous_answer', json.loads(generate.call_args_list[0].args[1]))
+        rejected = json.loads(generate.call_args_list[1].args[1])['rejected_previous_answer']
+        self.assertIn('correction mode', rejected['problem'])
+        self.assertEqual(json.loads(rejected['answer'])['mode'], 'correction')
+
+    def test_provider_failure_is_not_retried_here(self):
+        result = SimpleNamespace(text='', error_kind='transport', truncated=False)
+        with patch.object(timing, 'generate_detailed', return_value=result) as generate, \
+             self.assertRaises(timing.TimeAuthorizationUnavailable):
+            turn.authorize('쉬어', initial(), [])
+        generate.assert_called_once()
+
     def test_correction_uses_llm_final_values_and_preserves_other_state(self):
         text = '허기 60이 아니라 20으로 정정해. 피로는 영으로.'
         auth = self.authorize(text, mode='correction', time_scope='none', duration_minutes=0,

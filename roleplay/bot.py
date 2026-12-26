@@ -627,7 +627,7 @@ async def handle_message(message: Message) -> None:
     except Exception as exc:
         logger.exception("roleplay authorization failed")
         await asyncio.to_thread(_drop_unsettled, user_id, turn, f"허가 판정 실패: {_issue_text(exc)}")
-        await message.answer(f"이번에 진행할 장면을 확정하지 못했어.\n막힌 부분: {_issue_text(exc)}\n실행할 행동이나 장면을 구체적으로 말해줘.")
+        await message.answer(f"이번에 진행할 장면을 확정하지 못했어.\n막힌 부분: {_issue_text(exc)}\n같은 메시지를 다시 보내거나, 실행할 행동이나 장면을 더 구체적으로 말해줘.")
         return
     await _draft_and_settle(message, user_id, turn, authorization)
 
