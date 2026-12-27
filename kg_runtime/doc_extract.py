@@ -169,7 +169,10 @@ def research_record(row: dict) -> DocRecord:
     )
 
 
-def archival_record(doc: dict, html: str | None) -> DocRecord:
+def archival_record(doc: dict, html: str | None, *, text_sha: str | None = None) -> DocRecord:
+    """``text_sha``: the content hash of a body read earlier and unchanged since
+    (jobs/kg_sync_documents keeps them by the document's bodySha256). The record
+    then carries no text: enough to compare, not to extract from."""
     title = doc.get("title") or {}
     desc = doc.get("description") or {}
     aliases = doc.get("aliases") or {}
@@ -180,6 +183,7 @@ def archival_record(doc: dict, html: str | None) -> DocRecord:
         alias_list.append(_clean(title["en"]))
     text = archival_text(html) if html else ""
     body_for_sha = text if html is not None else json.dumps(doc, ensure_ascii=False, sort_keys=True)
+    content_sha = text_sha or sha256(body_for_sha)
     return DocRecord(
         kind="archival", ident=doc["id"], ref=f"archival:{doc['id']}",
         title=_clean(title.get("ko") or title.get("en")) or doc["id"],
@@ -187,7 +191,7 @@ def archival_record(doc: dict, html: str | None) -> DocRecord:
         text=text, url=f"https://cyber-lenin.com/commulingo/docs/{doc['id']}",
         lang=doc.get("docLang") or "ko",
         published_at=(doc.get("addedAt") or None),
-        sha=sha256(body_for_sha),
+        sha=content_sha,
         aliases=[a for a in alias_list if a],
         links={"person": list(doc.get("people") or []), "term": list(doc.get("terms") or []),
                "event": list(doc.get("events") or [])},

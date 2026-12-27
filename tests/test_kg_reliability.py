@@ -120,6 +120,43 @@ class SyncTests(unittest.TestCase):
         other = dx.archival_record(doc, '<aside class="note">각주</aside>' + body)
         self.assertIn('각주', other['text'])
 
+    def test_archival_bodies_are_read_again_only_when_changed(self):
+        import tempfile
+        from pathlib import Path
+        items = [{'id': 'a', 'title': {'ko': '가'}, 'bodySha256': 'h1', 'modifiedAt': '2026-01-01'},
+                 {'id': 'b', 'title': {'ko': '나'}, 'bodySha256': 'h2', 'modifiedAt': '2026-01-02'}]
+        bodies = {'a': '<p>첫째</p>', 'b': '<p>둘째</p>'}
+        calls = []
+
+        def tool(name, args):
+            calls.append((name, args.get('id')))
+            if name == 'docs_list':
+                return {'items': items, 'total': len(items)}
+            item = next(i for i in items if i['id'] == args['id'])
+            return {'doc': dict(item), 'html': bodies[args['id']]}
+
+        def key(recs):
+            return [(r.ref, r['sha'], r.metadata_sha, r['source_updated_at']) for r in recs]
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(docs, 'ARCHIVAL_SHA_CACHE', Path(tmp) / 'sha.json'), \
+             patch('commulingo.mcp_client.call_tool', side_effect=tool):
+            full = docs.load_records(('archival',))
+            self.assertEqual([c for c in calls if c[0] == 'doc_get'], [('doc_get', 'a'), ('doc_get', 'b')])
+            calls.clear()
+            lite = docs.load_records(('archival',), bodies=False)
+            self.assertEqual([c for c in calls if c[0] == 'doc_get'], [])
+            self.assertEqual(key(lite), key(full))
+            self.assertEqual(lite[0]['text'], '')
+            # A rewritten body is read again; the untouched one is not.
+            items[1]['bodySha256'], bodies['b'] = 'h3', '<p>고친 글</p>'
+            calls.clear()
+            changed = docs.load_records(('archival',), bodies=False)
+            self.assertEqual([c for c in calls if c[0] == 'doc_get'], [('doc_get', 'b')])
+            self.assertNotEqual(changed[1]['sha'], full[1]['sha'])
+            calls.clear()
+            docs.load_records(('archival',), bodies=False)
+            self.assertEqual([c for c in calls if c[0] == 'doc_get'], [])
+
     def test_document_cap_counts_failed_attempts_and_skips_unchanged(self):
         recs = [dx.research_record({'slug': f's{i}', 'title': 'T', 'markdown': str(i)}) for i in range(4)]
         existing = {recs[0].ref: recs[0]['sha']}

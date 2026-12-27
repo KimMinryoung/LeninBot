@@ -9,9 +9,12 @@ Document node) are skipped and do not count against the limit.
 
 from __future__ import annotations
 
+import json
 import logging
+import os
 import time
 from datetime import datetime
+from pathlib import Path
 
 from db import query as db_query
 from kg_runtime import doc_extract as dx
@@ -37,7 +40,34 @@ def _commulingo_names() -> dict[str, dict[str, str]]:
     return names
 
 
-def load_records(kinds=ORDER, *, since: datetime | None = None) -> list[dx.DocRecord]:
+# Content hash of each archival body, by the bodySha256 docs_list reports. A
+# reader that only compares (the hourly coverage check) then reads a body only
+# when it changed, instead of all of them every hour (424 doc_get calls an hour
+# on 2026-12-27). The nightly sync still reads every body and refreshes this.
+ARCHIVAL_SHA_CACHE = Path(__file__).resolve().parents[1] / "data" / "kg_archival_text_sha.json"
+
+
+def _read_sha_cache() -> dict:
+    try:
+        data = json.loads(ARCHIVAL_SHA_CACHE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_sha_cache(cache: dict) -> None:
+    # Best effort: a lost cache only costs the next reader its doc_get calls.
+    try:
+        tmp = ARCHIVAL_SHA_CACHE.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(cache, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+        os.replace(tmp, ARCHIVAL_SHA_CACHE)
+    except OSError as exc:
+        logger.warning("[kg-sync documents] archival hash cache not written: %s", exc)
+
+
+def load_records(kinds=ORDER, *, since: datetime | None = None, bodies: bool = True) -> list[dx.DocRecord]:
+    """``bodies=False``: archival records whose body is unchanged since it was last
+    read carry the stored content hash and no text (for comparing, not extracting)."""
     recs: list[dx.DocRecord] = []
     if "research" in kinds:
         sql = "SELECT * FROM research_documents WHERE status = 'public'"
@@ -51,21 +81,35 @@ def load_records(kinds=ORDER, *, since: datetime | None = None) -> list[dx.DocRe
         # CommuLingo reference documents, through its admin MCP (docs_list, doc_get).
         try:
             from commulingo.mcp_client import call_tool
-            ids, offset = [], 0
+            listed, offset = [], 0
             while True:
                 page = call_tool("docs_list", {"limit": 100, "offset": offset})
-                ids += [item["id"] for item in page["items"]]
+                listed += page["items"]
                 offset += len(page["items"])
                 if not page["items"] or offset >= page["total"]:
                     break
-            for doc_id in ids:
-                found = call_tool("doc_get", {"id": doc_id})
-                doc, html = found["doc"], found["html"]
-                if doc.get("file") and html is None:
-                    raise FileNotFoundError(f"archival body missing: {doc_id}")
-                rec = dx.archival_record(doc, html)
-                rec['source_updated_at'] = doc.get("modifiedAt")
+            cache = _read_sha_cache()
+            fresh: dict = {}
+            for item in listed:
+                doc_id, body_sha = item["id"], item.get("bodySha256")
+                known = cache.get(doc_id) if isinstance(cache.get(doc_id), dict) else None
+                if not bodies and body_sha and known and known.get("body") == body_sha and known.get("sha"):
+                    rec = dx.archival_record(item, None, text_sha=known["sha"])
+                    fresh[doc_id] = known
+                else:
+                    found = call_tool("doc_get", {"id": doc_id})
+                    doc, html = found["doc"], found["html"]
+                    if doc.get("file") and html is None:
+                        raise FileNotFoundError(f"archival body missing: {doc_id}")
+                    rec = dx.archival_record(doc, html)
+                    # Keyed by the listed hash: a body written between the two
+                    # reads then misses next time instead of matching wrongly.
+                    if html is not None and body_sha and doc.get("bodySha256") == body_sha:
+                        fresh[doc_id] = {"body": body_sha, "sha": rec["sha"]}
+                rec['source_updated_at'] = item.get("modifiedAt")
                 recs.append(rec)
+            if fresh != cache:
+                _write_sha_cache(fresh)
         except Exception as exc:
             raise RuntimeError(f"archival documents unreadable: {exc}") from exc
     if "autonote" in kinds:

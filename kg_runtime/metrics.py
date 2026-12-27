@@ -208,7 +208,7 @@ def source_coverage_metrics() -> dict:
         elif fact_changed(fact, edge):
             changed += 1
             differences.append({"source": "commulingo", "key": fact["attributes"]["sync_key"], "kind": "changed"})
-    records = load_records()
+    records = load_records(bodies=False)  # compares hashes and metadata; no body text needed
     docs = {r.ref: r["sha"] for r in records}
     names = _commulingo_names()
     document_edges = existing_sync_edges(prefix="doc:")
