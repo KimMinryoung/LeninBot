@@ -30,6 +30,10 @@ from collections.abc import Callable
 REPLAY_STUB_MIN_CHARS = 800
 EXCERPT_CHARS = 600
 KEEP_RECENT_ROUNDS = 2
+# A caller that keeps the compacted history compacts to this share of its
+# ceiling, so the next rounds grow into the headroom instead of compacting
+# (and re-writing the prompt cache) again on every request.
+COMPACTION_TARGET_RATIO = 0.75
 DIGEST_MAX_ENTRIES = 40
 DIGEST_ARG_CHARS = 200
 DIGEST_RESULT_CHARS = 240

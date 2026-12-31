@@ -32,7 +32,7 @@ from llm.tool_loop_common import (
 from tool_gateway.dispatcher import execute_tool, execute_tools_batch
 from llm.provider_registry import anthropic_pricing_row, anthropic_pricing_table, model_caps
 from llm.instrumented_clients import with_audit_owner
-from llm.context_compaction import compact_anthropic_messages
+from llm.context_compaction import COMPACTION_TARGET_RATIO, compact_anthropic_messages
 
 logger = logging.getLogger(__name__)
 
@@ -474,50 +474,73 @@ class _ClaudeProtocolAdapter:
 
     # ── API calls ────────────────────────────────────────────────────
 
+    def _estimate_input(self, system, messages, tools) -> tuple[int, int]:
+        """Return (raw, calibrated) input-token estimates for one request."""
+        raw = estimate_tokens(json.dumps(
+            {"system": system, "messages": messages, "tools": tools},
+            ensure_ascii=False,
+            default=str,
+        ))
+        return raw, self.token_calibrator.calibrate(raw)
+
+    def _fit_history(self, msgs, tools) -> None:
+        """Compact the loop's own message list in place when it passes the ceiling.
+
+        Staged compaction (llm/context_compaction.py): replay stubs for
+        replay-safe reads, excerpts for other old results, then a structural
+        digest in place of the oldest whole rounds.
+
+        The result replaces ``msgs`` and aims at COMPACTION_TARGET_RATIO of
+        the ceiling, so the following rounds append to an unchanged prefix and
+        read it from the prompt cache. Compacting a per-request copy down to
+        the ceiling itself (until 2026-12-31) moved the rewrite boundary every
+        round: the Opus diary run re-wrote ~70k cached tokens in each of its
+        last rounds and tripled their price.
+        """
+        if self.max_input_tokens is None or not self.recover_input_via_tools:
+            return
+        ceiling = int(self.max_input_tokens)
+        system, tools = self.cached_system, tools or []
+
+        def estimate(messages):
+            # Same shape _call_once checks: cache marks included.
+            marked = _with_message_cache_breakpoint(messages, self.message_cache_marks)
+            return self._estimate_input(system, marked, tools)[1]
+
+        if estimate(msgs) <= ceiling:
+            return
+        target = int(ceiling * COMPACTION_TARGET_RATIO)
+
+        def fits(messages):
+            estimated = estimate(messages)
+            return estimated <= target, estimated
+
+        from tool_gateway.inference import is_replay_safe_tool
+        compacted, _ = compact_anthropic_messages(msgs, fits, is_replay_safe=is_replay_safe_tool)
+        if compacted is not msgs:
+            # Compaction rewrites only user-side blocks and drops whole rounds,
+            # so cache marks (assistant messages) never exceed the slot budget.
+            msgs[:] = compacted
+            self.history_rewritten = True
+
     async def _call_once(self, **kwargs):
         # When on_progress is wired, route API calls through the streaming
         # interface so text deltas flow to the caller as they're generated.
         # Callers that don't care about text_delta (e.g. Telegram) simply drop
         # the event — the final Message object is identical either way.
         if self.max_input_tokens is not None:
+            # History was already compacted by _fit_history before the retry
+            # wrapper; this is the hard ceiling for whatever is left.
             ceiling = int(self.max_input_tokens)
-
-            def fits(messages):
-                raw = estimate_tokens(json.dumps(
-                    {
-                        "system": kwargs.get("system", []),
-                        "messages": messages,
-                        "tools": kwargs.get("tools", []),
-                    },
-                    ensure_ascii=False,
-                    default=str,
-                ))
-                estimate = self.token_calibrator.calibrate(raw)
-                fits.raw = raw
-                return estimate <= ceiling, estimate
-
-            messages = sent_messages = kwargs.get("messages", [])
-            if self.recover_input_via_tools:
-                # Staged compaction (llm/context_compaction.py): replay stubs for
-                # replay-safe reads, excerpts for other old results, then a
-                # structural digest in place of the oldest whole rounds.
-                from tool_gateway.inference import is_replay_safe_tool
-                messages, estimated_input = compact_anthropic_messages(
-                    messages, fits, is_replay_safe=is_replay_safe_tool,
-                )
-                # Cache marks sit on assistant messages; compaction rewrites only
-                # user-side blocks and drops whole rounds, so the mark count can
-                # only shrink and never exceeds the request's slot budget.
-                kwargs["messages"] = messages
-                if messages is not sent_messages:
-                    self.history_rewritten = True
-            fit, estimated_input = fits(messages)
-            if not fit:
+            raw, estimated_input = self._estimate_input(
+                kwargs.get("system", []), kwargs.get("messages", []), kwargs.get("tools", []),
+            )
+            if estimated_input > ceiling:
                 raise ValueError(
                     f"Estimated input {estimated_input} tokens exceeds policy limit "
                     f"{ceiling}; compact to durable summary and anchor-based reads first."
                 )
-            self.token_calibrator.mark(fits.raw)
+            self.token_calibrator.mark(raw)
         if self.thinking is not None:
             kwargs["thinking"] = self.thinking
         if self.output_config is not None:
@@ -577,6 +600,7 @@ class _ClaudeProtocolAdapter:
         )
 
     async def call_model(self, msgs, round_num):
+        self._fit_history(msgs, self.cached_tools)
         create_kwargs = {
             "model": self.model,
             "max_tokens": self.max_tokens,
@@ -826,6 +850,7 @@ class _ClaudeProtocolAdapter:
         _append_user_text_message(msgs, text)
 
     async def call_final(self, msgs, final_tools, limit_reason):
+        self._fit_history(msgs, final_tools)
         create_kwargs = {
             "model": self.model,
             "max_tokens": self.max_tokens,
@@ -918,6 +943,7 @@ class _ClaudeProtocolAdapter:
     async def call_followup(self, msgs):
         # Cap output at 2K — closing remarks after a finalization tool don't
         # need the orchestrator's full max_tokens (typically 16K).
+        self._fit_history(msgs, None)
         return await self._call(
             model=self.model,
             max_tokens=min(self.max_tokens, 2048),

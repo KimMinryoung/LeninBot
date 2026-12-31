@@ -237,39 +237,63 @@ class ToolEvidenceTest(unittest.TestCase):
 
 
 class ClaudeAdapterCompactionTest(unittest.IsolatedAsyncioTestCase):
-    async def test_call_once_compacts_instead_of_raising_and_calibrates(self):
+    def _adapter(self, sent, ceiling):
         from types import SimpleNamespace
         from llm.claude_loop import _ClaudeProtocolAdapter
 
-        sent = {}
-
         async def create(**kwargs):
-            sent.update(kwargs)
+            sent.append(kwargs)
             return SimpleNamespace(usage=SimpleNamespace(
-                input_tokens=3000, cache_creation_input_tokens=0, cache_read_input_tokens=0,
+                input_tokens=300, cache_creation_input_tokens=0, cache_read_input_tokens=0,
             ))
 
         client = SimpleNamespace(messages=SimpleNamespace(create=create))
-        adapter = _ClaudeProtocolAdapter(
+        return _ClaudeProtocolAdapter(
             client=client, model="claude-sonnet-5-5", tools=[], tool_handlers={},
-            system_prompt="s", max_tokens=1024, max_input_tokens=1000,
+            system_prompt="s", max_tokens=1024, max_input_tokens=ceiling,
             recover_input_via_tools=True, on_progress=None, log_event=None,
             thinking=None, output_config=None, provider_idle_timeout_sec=None,
         )
+
+    async def test_call_model_compacts_instead_of_raising_and_calibrates(self):
+        sent = []
+        adapter = self._adapter(sent, 1000)
         msgs = [{"role": "user", "content": "go"}]
         # A tool outside REPLAY_SAFE_TOOLS, so stages A and B cannot suffice.
         for i in range(1, 6):
             msgs += _anthropic_round(i, "post_status_update", "w" * 6000)
         msgs += _anthropic_round(6, "post_status_update", "short result")
+        before = len(msgs)
         with mock.patch("llm.claude_loop.with_audit_owner", side_effect=lambda c, k, o: k):
-            await adapter._call_once(model="m", max_tokens=10, system=[], messages=msgs)
-        self.assertLess(len(sent["messages"]), len(msgs))
-        self.assertIn("earlier tool round(s)", json.dumps(sent["messages"]))
-        self.assertTrue(_anthropic_pairs_valid(sent["messages"]))
+            await adapter.call_model(msgs, 7)
+        self.assertLess(len(sent[0]["messages"]), before)
+        self.assertIn("earlier tool round(s)", json.dumps(sent[0]["messages"]))
+        self.assertTrue(_anthropic_pairs_valid(sent[0]["messages"]))
+        self.assertTrue(adapter.history_rewritten)
         # The mark was consumed by the response; the compacted request is under
         # MIN_SAMPLE_TOKENS, so it does not move the ratio.
         self.assertIsNone(adapter.token_calibrator._pending)
         self.assertEqual(adapter.token_calibrator.samples, 0)
+
+    async def test_compacted_history_is_kept_and_next_round_reuses_the_prefix(self):
+        from llm.context_compaction import COMPACTION_TARGET_RATIO
+        sent = []
+        ceiling = 20_000
+        adapter = self._adapter(sent, ceiling)
+        msgs = [{"role": "user", "content": "go"}]
+        for i in range(1, 8):
+            msgs += _anthropic_round(i, "read_file", "r" * 12_000)
+        with mock.patch("llm.claude_loop.with_audit_owner", side_effect=lambda c, k, o: k):
+            await adapter.call_model(msgs, 8)
+            first = json.loads(json.dumps(msgs))
+            self.assertIn(REPLAY_STUB_TEXT, json.dumps(first))
+            _raw, estimate = adapter._estimate_input(adapter.cached_system, msgs, [])
+            self.assertLessEqual(estimate, ceiling * COMPACTION_TARGET_RATIO)
+            # One more round fits in the headroom: nothing earlier is rewritten.
+            msgs += _anthropic_round(8, "read_file", "n" * 3000)
+            await adapter.call_model(msgs, 9)
+        self.assertEqual(msgs[:len(first)], first)
+        self.assertEqual(len(sent), 2)
 
 
 if __name__ == "__main__":
