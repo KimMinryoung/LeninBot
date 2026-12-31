@@ -4,10 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from tool_gateway.inference import (
-    DEFAULT_AGENT_MAX_INPUT_TOKENS,
-    DEFAULT_AGENT_MAX_OUTPUT_TOKENS,
-)
+from tool_gateway.inference import DEFAULT_AGENT_MAX_OUTPUT_TOKENS
 
 
 @dataclass(frozen=True)
@@ -21,13 +18,17 @@ class WriterCallPolicy:
     thinking_policy: str = "model_default"
 
 
+# The writer keeps 160k: its model choices include Kimi K3, whose window was
+# not checked when the agent default went to 800k (2026-12-31).
+WRITER_HEAVY_MAX_INPUT_TOKENS = 160_000
+
 WRITER_CALL_POLICIES: dict[str, WriterCallPolicy] = {
     "main": WriterCallPolicy(
-        DEFAULT_AGENT_MAX_INPUT_TOKENS, DEFAULT_AGENT_MAX_OUTPUT_TOKENS, 16, 2
+        WRITER_HEAVY_MAX_INPUT_TOKENS, DEFAULT_AGENT_MAX_OUTPUT_TOKENS, 16, 2
     ),
     "diagnosis": WriterCallPolicy(64_000, 8_000, 5, 2, "tool_loop"),
     "revision": WriterCallPolicy(
-        DEFAULT_AGENT_MAX_INPUT_TOKENS, DEFAULT_AGENT_MAX_OUTPUT_TOKENS, 10, 2
+        WRITER_HEAVY_MAX_INPUT_TOKENS, DEFAULT_AGENT_MAX_OUTPUT_TOKENS, 10, 2
     ),
     "line_edit": WriterCallPolicy(64_000, 8_000, 8, 2, "tool_loop"),
     "research": WriterCallPolicy(32_000, 3_000, 6, 1, "tool_loop"),

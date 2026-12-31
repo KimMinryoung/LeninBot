@@ -135,7 +135,7 @@ results captured after this change.
 - `terminal_tools`
 - `skip_orchestrator_report`
 
-`agents/runtime_config.py` reloads this overlay when specs are requested. The default inference envelope is owned by `tool_gateway.inference` (160k estimated input, 32k output per response, two bounded continuations, and an 8k Claude thinking budget); the overlay changes individual agents without adding provider-loop constants. Delegated tasks resolve one immutable policy before provider dispatch. Input overflow checkpoints large tool results while retaining the exact preceding tool name and arguments, so the agent can re-run that call for the complete source instead of receiving silently truncated text. Output exhaustion uses the configured bounded continuation count.
+`agents/runtime_config.py` reloads this overlay when specs are requested. The default inference envelope is owned by `tool_gateway.inference` (800k estimated input since 2026-12-31, 160k before; Opus/Sonnet 5.6 and DeepSeek Flash take 1M-token prompts, 32k output per response, two bounded continuations, and an 8k Claude thinking budget); the overlay changes individual agents without adding provider-loop constants. Delegated tasks resolve one immutable policy before provider dispatch. Input overflow checkpoints large tool results while retaining the exact preceding tool name and arguments, so the agent can re-run that call for the complete source instead of receiving silently truncated text. Output exhaustion uses the configured bounded continuation count.
 
 ## Prompt And Tool Payload Efficiency
 

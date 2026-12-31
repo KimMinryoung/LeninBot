@@ -5,7 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-DEFAULT_AGENT_MAX_INPUT_TOKENS = 160000
+# 800k since 2026-12-31 (operator decision; 160k before): Claude Opus/Sonnet 5.6
+# and DeepSeek Flash take 1M-token prompts, so compaction should not start at a
+# sixth of the window. Agents on smaller-window or tiered-price models set
+# their own max_input_tokens.
+DEFAULT_AGENT_MAX_INPUT_TOKENS = 800000
 DEFAULT_AGENT_MAX_OUTPUT_TOKENS = 32000
 DEFAULT_AGENT_MAX_OUTPUT_CONTINUATIONS = 2
 DEFAULT_AGENT_THINKING_POLICY = "tool_loop"
