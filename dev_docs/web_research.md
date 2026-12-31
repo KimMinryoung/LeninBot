@@ -52,6 +52,7 @@ Chromium과 Playwright 드라이버를 종료한다. 다음 요청은 저장된 
 | GET | `/health` | 키 존재·예산 설정·장부 접근 준비 확인. 유료 요청 없음 |
 | POST | `/search` | `{arguments: <기존 web_search 인자>, caller?: {...}}` → `{result: string, error: bool, result_metadata?: object}` |
 | POST | `/extract` | `{url: string, caller?: {...}}` → `{results: [{raw_content}], error: false}` 또는 `{error: true, message}` |
+| POST | `/probe` | `{provider: "tavily"\|"brave"}` → `{provider, ok, results?, error?, status_code?}`. 지정 공급자에 실제 1건 검색(예산 예약 포함), 순서·캐시·circuit 무시 |
 | GET | `/usage?days=7&by=service` | 1~366일 서비스별 집계. `by=task`는 작업/요청별 |
 
 루프백 연결만 허용하며 proxy header 신뢰를 끈다. 별도 로컬 인증 토큰은 없고 단일
@@ -82,6 +83,15 @@ Chromium과 Playwright 드라이버를 종료한다. 다음 요청은 저장된 
 Brave는 요청당 단가를 사용한다. 공급자 규칙이 바뀌어 예약보다 큰 사용량이 보고되면
 그대로 기록하므로 단가·과금 규칙 변경은 운영자가 반영해야 한다.
 
+공급자 실패 시 그 공급자의 circuit을 `WEB_SEARCH_PROVIDER_COOLDOWN_SECONDS` 동안 열고 다음
+공급자로 넘어간다. circuit은 다른 공급자가 응답하는 동안에만 실패한 공급자를 건너뛴다. 나머지
+공급자가 모두 실패하면 circuit이 열려 건너뛴 공급자를 순서대로 다시 시도한다(Tavily 한도 초과
+→ Brave 대행 → Brave 오류 → Tavily 재시도). 재시도가 성공하면 그 circuit을 닫는다. 둘 다 계속
+실패하는 동안에는 검색마다 두 공급자를 한 번씩 호출한다(2026-12-31).
+
+공급자가 실제로 응답하는지는 `venv/bin/python scripts/web_research_usage.py --probe brave`
+(또는 `tavily`)로 확인한다. 실제 유료 요청 1건이다.
+
 예산 부족은 공급자 장애가 아니다. 검색은 오류로 끝나며 Brave 등 다른 공급자로
 우회하거나 circuit을 열지 않는다. `use_cache=false`도 예산을 우회할 수 없다.
 게이트웨이/장부가 내려가면 유료 경로는 실패하고, 기존 무료 추출과 저장된 근거는 사용할 수 있다.
@@ -90,6 +100,25 @@ Brave는 요청당 단가를 사용한다. 공급자 규칙이 바뀌어 예약�
 게이트웨이 시작 시 기존 `data/web_research_usage.sqlite3`가 있으면 행 ID 기준으로
 중복 없이 가져온다. 과거 미확정 예약도 유지하므로 전환 당일 예산이 초기화되지 않는다.
 초기 전환은 기존 소비자를 정리한 뒤 게이트웨이를 다시 시작해 마지막 기록까지 이관한다.
+
+### 요금제 기준 예상 청구액
+
+장부의 `accounted_usd`는 모든 요청을 종량제 단가로 환산한 예산 방어용 추정치이며 실제
+청구액이 아니다. 실제 요금제는 `config/web_research.json`의 `plans`에 적는다(2026-12-31 기준
+Tavily Researcher 무료 1,000크레딧/월·카드 미등록·매월 31일 리셋, Brave 월 5달러 무료 크레딧).
+`web_gateway/plan.py`의 `expected_bill(rows, config, today)`가 `/usage` 행에 요금제를 적용해
+이번 주기 사용량·잔여·주기 말 예상 사용량·한도 소진 예상일·예상 청구액을 낸다.
+
+```bash
+venv/bin/python scripts/web_research_usage.py --plan
+```
+
+- 예상 사용량 = 이번 주기 누적 + 최근 30일 일평균 × 남은 일수.
+- Tavily `overage_credit_usd`가 `null`이면 한도 초과분은 청구되지 않고 Tavily가 거절한다.
+  게이트웨이가 그 검색을 Brave로 넘기므로 초과분을 Brave 예상 요청에 크레딧당 1건으로 더한다(상한 추정).
+- 리셋일이 그 달에 없으면 말일로 본다(가정). Brave 주기는 달력 월로 가정한다.
+- 요금제·리셋일이 바뀌면 `plans`를 고친다. 게이트웨이는 `plans`를 읽지 않으므로 재시작이 필요 없다.
+- 장부는 UTC 일 단위라 공급자 대시보드와 리셋 시각만큼 어긋날 수 있다.
 
 요금 근거(2026-09-12 확인): [Tavily](https://docs.tavily.com/documentation/api-credits),
 [Brave](https://brave.com/search/api/). 실제 청구서가 아닌 운영 추정치다.

@@ -73,3 +73,8 @@ def extract(url: str) -> dict:
 def usage(days: int, by: str) -> dict:
     with httpx.Client(timeout=10, trust_env=False) as client:
         return _payload(client.get(BASE_URL + "/usage", params={"days": days, "by": by}))
+
+
+def probe(provider: str) -> dict:
+    with httpx.Client(timeout=TIMEOUT, trust_env=False) as client:
+        return _payload(client.post(BASE_URL + "/probe", json={"provider": provider}))

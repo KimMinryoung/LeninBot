@@ -445,10 +445,12 @@ async def _execute_provider_chain(
     include_domains: tuple[str, ...] = (), exclude_domains: tuple[str, ...] = (),
 ) -> str:
     errors: list[str] = []
-    for provider in providers:
-        if _circuit_is_open(provider):
-            errors.append(f"{provider}: temporarily disabled after an earlier failure")
-            continue
+    # A circuit only spares a known-bad provider while another one answers.
+    # Providers skipped for an open circuit are tried again, in order, once
+    # every other provider has failed: e.g. Tavily fails, Brave takes over,
+    # Brave then fails -> Tavily is retried instead of failing the search.
+    skipped = [provider for provider in providers if _circuit_is_open(provider)]
+    for provider in [p for p in providers if p not in skipped] + skipped:
         try:
             results = await _PROVIDER_SEARCH[provider](
                 query,
@@ -460,6 +462,7 @@ async def _execute_provider_chain(
                 exclude_domains=exclude_domains,
             )
             results = _filter_domains(results, include_domains, exclude_domains)
+            _PROVIDER_UNAVAILABLE_UNTIL.pop(provider, None)
             # Empty results are a valid, billed response. Do not double-spend
             # by querying the fallback provider for the same empty result.
             return _format_results(
@@ -486,3 +489,16 @@ async def _execute_provider_chain(
             errors.append(f"{provider}{status}: {exc}")
 
     return ToolFailure("Web search failed across configured providers: " + "; ".join(errors), {"failure_type": "provider_failure"})
+
+
+async def probe_provider(provider: str) -> dict:
+    """One real, budgeted 1-result search against a named provider, bypassing
+    order, cache and circuits. Operator check only; reports no provider text."""
+    try:
+        results = await _PROVIDER_SEARCH[provider](
+            "weather", max_results=1, search_depth="basic", topic="general", time_range=None)
+        return {"provider": provider, "ok": True, "results": len(results)}
+    except PaidWebBudgetError:
+        return {"provider": provider, "ok": False, "error": "local daily budget"}
+    except SearchProviderError as exc:
+        return {"provider": provider, "ok": False, "error": str(exc), "status_code": exc.status_code}

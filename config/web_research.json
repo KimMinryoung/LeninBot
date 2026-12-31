@@ -1,5 +1,17 @@
 {
   "daily_budget_usd": 10.0,
   "tavily_credit_usd": 0.008,
-  "brave_search_usd": 0.005
+  "brave_search_usd": 0.005,
+  "plans": {
+    "tavily": {
+      "name": "Researcher (free)",
+      "monthly_credits": 1000,
+      "reset_day": 31,
+      "overage_credit_usd": null
+    },
+    "brave": {
+      "monthly_free_usd": 5.0,
+      "reset_day": 1
+    }
+  }
 }

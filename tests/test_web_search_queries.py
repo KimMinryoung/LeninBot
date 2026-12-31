@@ -100,3 +100,44 @@ class QueryTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    async def test_open_circuit_provider_is_retried_when_the_other_fails(self):
+        tavily = AsyncMock(side_effect=[search.SearchProviderError("tavily", "limit", status_code=432),
+                                        [{"title": "T", "url": "https://example.com", "content": "back"}]])
+        brave = AsyncMock(side_effect=[[{"title": "B", "url": "https://example.org", "description": "first"}],
+                                       search.SearchProviderError("brave", "down", status_code=500)])
+        kwargs = dict(providers=("tavily", "brave"), max_results=5, search_depth="basic",
+                      topic="general", time_range=None)
+        with patch.dict(search._PROVIDER_UNAVAILABLE_UNTIL, {}, clear=True), patch.dict(
+                search._PROVIDER_SEARCH, tavily=tavily, brave=brave):
+            first = await search._execute_provider_chain("q", **kwargs)
+            self.assertIn("web_search:brave:", first)
+            self.assertEqual((tavily.await_count, brave.await_count), (1, 1))
+            # Tavily's circuit is open: Brave goes first, fails, Tavily is tried again.
+            second = await search._execute_provider_chain("q", **kwargs)
+            self.assertIn("web_search:tavily:", second)
+            self.assertEqual((tavily.await_count, brave.await_count), (2, 2))
+            self.assertNotIn("tavily", search._PROVIDER_UNAVAILABLE_UNTIL)
+            self.assertIn("brave", search._PROVIDER_UNAVAILABLE_UNTIL)
+
+    async def test_all_providers_failing_reports_each_once(self):
+        tavily = AsyncMock(side_effect=search.SearchProviderError("tavily", "limit", status_code=432))
+        brave = AsyncMock(side_effect=search.SearchProviderError("brave", "down", status_code=500))
+        with patch.dict(search._PROVIDER_UNAVAILABLE_UNTIL, {}, clear=True), patch.dict(
+                search._PROVIDER_SEARCH, tavily=tavily, brave=brave):
+            for _ in range(2):
+                result = await search._execute_provider_chain(
+                    "q", providers=("tavily", "brave"), max_results=5, search_depth="basic",
+                    topic="general", time_range=None)
+                self.assertIn("tavily HTTP 432", result)
+                self.assertIn("brave HTTP 500", result)
+            self.assertEqual((tavily.await_count, brave.await_count), (2, 2))
+
+    async def test_probe_reports_provider_outcome_without_fallback(self):
+        brave = AsyncMock(side_effect=search.SearchProviderError("brave", "HTTPStatusError", status_code=401))
+        tavily = AsyncMock(return_value=[{"title": "T"}])
+        with patch.dict(search._PROVIDER_SEARCH, tavily=tavily, brave=brave):
+            self.assertEqual(await search.probe_provider("brave"),
+                             {"provider": "brave", "ok": False, "error": "HTTPStatusError", "status_code": 401})
+            tavily.assert_not_awaited()
+            self.assertEqual(await search.probe_provider("tavily"), {"provider": "tavily", "ok": True, "results": 1})

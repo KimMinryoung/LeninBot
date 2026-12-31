@@ -16,7 +16,7 @@ from content_fetch.url_security import UnsafeUrlError, validate_public_http_url
 from tool_gateway.results import ToolFailure
 from web_gateway import budget
 from web_gateway.credentials import credential
-from web_gateway.search import execute_web_search
+from web_gateway.search import execute_web_search, probe_provider
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -55,6 +55,10 @@ class SearchArguments(StrictModel):
 class SearchRequest(StrictModel):
     arguments: SearchArguments
     caller: Caller = Field(default_factory=Caller)
+
+
+class ProbeRequest(StrictModel):
+    provider: Literal["tavily", "brave"]
 
 
 class ExtractRequest(StrictModel):
@@ -105,6 +109,16 @@ async def search(request: Request):
         result = await execute_web_search(**payload.arguments.model_dump())
         return {"result": str(result), "error": isinstance(result, ToolFailure),
                 "result_metadata": getattr(result, "result_metadata", None)}
+    finally:
+        budget.usage_identity.reset(token)
+
+
+@app.post("/probe")
+async def probe(request: Request):
+    payload = await read_request(request, ProbeRequest)
+    token = budget.usage_identity.set(Caller(service="operator-probe").model_dump())
+    try:
+        return await probe_provider(payload.provider)
     finally:
         budget.usage_identity.reset(token)
 
