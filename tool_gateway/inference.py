@@ -93,7 +93,7 @@ def resolve_inference_extra(
             off = claude_thinking_off(model)
             if off:
                 return {"thinking": off}
-            # Opus 5.5/5.6 always think; effort is the only control, and
+            # Opus 5.5/5.6 and Sonnet 5.6 always think; effort is the only control, and
             # `disabled` asks for the least thinking the model offers.
             effort = model_caps(model).loop_effort
             if effort:

@@ -9,7 +9,7 @@ from datetime import date, datetime, timezone
 
 CLAUDE_MODEL_ALIASES = {
     "haiku": ("claude-haiku-5-5", "claude-haiku-5-5"),
-    "sonnet": ("claude-sonnet-5-5", "claude-sonnet-5-5"),
+    "sonnet": ("claude-sonnet-5-6", "claude-sonnet-5-6"),
     "opus": ("claude-opus-5-6", "claude-opus-5-6"),
 }
 
@@ -40,7 +40,7 @@ CHAT_PROVIDERS = ("claude", "openai", "deepseek", "kimi", "local")
 CURRENT_TEXT_MODELS = {
     "claude": {
         "frontier": "claude-fable-5-1", "high": "claude-opus-5-6",
-        "medium": "claude-sonnet-5-5", "low": "claude-haiku-5-5",
+        "medium": "claude-sonnet-5-6", "low": "claude-haiku-5-5",
     },
     "openai": {
         "frontier": "gpt-6-astra", "high": "gpt-6.1-sol",
@@ -163,6 +163,7 @@ MODEL_CAPABILITIES: dict[str, ModelCaps] = {
     "claude-fable-5-1": ModelCaps(preserved_thinking=True),
     "claude-opus-5-6": ModelCaps(preserved_thinking=True, loop_effort="medium"),
     "claude-opus-5-5": ModelCaps(preserved_thinking=True, loop_effort="medium"),
+    "claude-sonnet-5-6": ModelCaps(preserved_thinking=True, loop_effort="medium"),
     "claude-sonnet-5-5": ModelCaps(
         thinking_off={"type": "between_tools"}, thinking_off_max_effort="high",
         preserved_thinking=True),
@@ -253,6 +254,7 @@ MODEL_DISPLAY_NAMES = {
     "gpt-6-sol": "GPT-6 Sol",
     "gpt-6-luna": "GPT-6 Luna",
     "claude-opus-5": "Claude Opus 5",
+    "claude-sonnet-5-6": "Claude Sonnet 5.6",
     "claude-sonnet-5-5": "Claude Sonnet 5.5",
     "claude-sonnet-5": "Claude Sonnet 5",
     "claude-haiku-5-5": "Claude Haiku 5.5",
@@ -511,6 +513,7 @@ def anthropic_pricing_table(
         "claude-opus-5-6": _anthropic_row(4.00, 20.00, 0.20),
         "claude-opus-5-5": _anthropic_row(4.00, 20.00, 0.20),
         "claude-opus-5": _anthropic_row(5.00, 25.00, 0.50),
+        "claude-sonnet-5-6": _anthropic_row(2.00, 10.00, 0.10),
         "claude-sonnet-5-5": _anthropic_row(2.00, 10.00, 0.20),
         "claude-sonnet-5": sonnet,
         "claude-haiku-5-5": _anthropic_row(0.10, 0.50, 0.01),

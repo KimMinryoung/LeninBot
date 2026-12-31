@@ -782,8 +782,9 @@ class TestLatestTierRouting(unittest.TestCase):
             ("anthropic", "claude-haiku-4-5-20251001", "claude-haiku-5-5"),
             ("anthropic", "claude-haiku-4-5", "claude-haiku-5-5"),
             ("anthropic", "tier:low", "claude-haiku-5-5"),
-            ("anthropic", "claude-sonnet-5", "claude-sonnet-5-5"),
-            ("anthropic", "tier:medium", "claude-sonnet-5-5"),
+            ("anthropic", "claude-sonnet-5", "claude-sonnet-5-6"),
+            ("anthropic", "claude-sonnet-5-5", "claude-sonnet-5-6"),
+            ("anthropic", "tier:medium", "claude-sonnet-5-6"),
             ("gemini", "gemini-3.7-flash", "gemini-3.8-flash"),
             ("deepseek", "deepseek-v4-pro", "deepseek-flash"),
         ]
@@ -824,6 +825,7 @@ class TestLatestTierRouting(unittest.TestCase):
         policy = AgentInferencePolicy(max_input_tokens=1000, max_output_tokens=2000,
                                       max_rounds=1, budget_usd=0.1, thinking_policy="disabled")
         cases = {
+            "claude-sonnet-5-6": {"output_config": {"effort": "low"}},
             "claude-sonnet-5-5": {"thinking": {"type": "between_tools"}},
             "claude-haiku-5-5": {"thinking": {"type": "disabled"}},
             "claude-opus-5-6": {"output_config": {"effort": "low"}},
@@ -847,17 +849,20 @@ class TestLatestTierRouting(unittest.TestCase):
                                "messages": [{"role": "user", "content": "hi"}]}).encode()
 
         _, rewritten, _, error = normalize_text_model_request(
-            "anthropic", "v1/messages", claude("claude-sonnet-5"))
+            "anthropic", "v1/messages", claude("claude-haiku-4-5"))
         self.assertIsNone(error)
-        self.assertEqual(json.loads(rewritten)["model"], "claude-sonnet-5-5")
-        self.assertEqual(json.loads(rewritten)["thinking"], {"type": "between_tools"})
+        self.assertEqual(json.loads(rewritten)["model"], "claude-haiku-5-5")
+        self.assertEqual(json.loads(rewritten)["thinking"], {"type": "disabled"})
         *_, error = normalize_text_model_request(
             "anthropic", "v1/messages",
-            claude("claude-sonnet-5", output_config={"effort": "max"}))
+            claude("claude-haiku-4-5", output_config={"effort": "max"}))
         self.assertIn("high or below", error)
-        *_, error = normalize_text_model_request(
-            "anthropic", "v1/messages", claude("claude-opus-5"))
-        self.assertIn("cannot disable thinking", error)
+        # Sonnet 5.6 and Opus 5.6 have no off switch at any effort.
+        for model in ("claude-sonnet-5", "claude-sonnet-5-5", "claude-opus-5"):
+            with self.subTest(model=model):
+                *_, error = normalize_text_model_request(
+                    "anthropic", "v1/messages", claude(model))
+                self.assertIn("cannot disable thinking", error)
 
         tools = [{"type": "function", "function": {"name": "f", "parameters": {}}}]
         for model, effort, refused in (
