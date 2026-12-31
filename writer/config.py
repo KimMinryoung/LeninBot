@@ -18,9 +18,10 @@ class WriterCallPolicy:
     thinking_policy: str = "model_default"
 
 
-# The writer keeps 160k: its model choices include Kimi K3, whose window was
-# not checked when the agent default went to 800k (2026-12-31).
-WRITER_HEAVY_MAX_INPUT_TOKENS = 160_000
+# Operator decision 2026-12-31: the writer uses the whole 1M-token window of
+# its models (Fable, DeepSeek Flash, Kimi K3). The window is shared with the
+# response, so the ceiling leaves 50k for the 32k output and estimate error.
+WRITER_HEAVY_MAX_INPUT_TOKENS = 950_000
 
 WRITER_CALL_POLICIES: dict[str, WriterCallPolicy] = {
     "main": WriterCallPolicy(
