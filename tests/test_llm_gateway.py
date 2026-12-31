@@ -774,8 +774,10 @@ class TestLatestTierRouting(unittest.TestCase):
             ("openai", "gpt-5.6-terra", "gpt-6.1-sol"),
             ("openai", "gpt-6-sol", "gpt-6.1-sol"),
             ("openai", "tier:high", "gpt-6.1-sol"),
-            ("anthropic", "claude-opus-5", "claude-opus-5-5"),
-            ("anthropic", "claude-opus-4-8", "claude-opus-5-5"),
+            ("anthropic", "claude-opus-5", "claude-opus-5-6"),
+            ("anthropic", "claude-opus-5-5", "claude-opus-5-6"),
+            ("anthropic", "claude-opus-4-8", "claude-opus-5-6"),
+            ("anthropic", "tier:high", "claude-opus-5-6"),
             ("anthropic", "claude-fable-5", "claude-fable-5-1"),
             ("anthropic", "claude-haiku-4-5-20251001", "claude-haiku-5-5"),
             ("anthropic", "claude-haiku-4-5", "claude-haiku-5-5"),
@@ -824,7 +826,8 @@ class TestLatestTierRouting(unittest.TestCase):
         cases = {
             "claude-sonnet-5-5": {"thinking": {"type": "between_tools"}},
             "claude-haiku-5-5": {"thinking": {"type": "disabled"}},
-            "claude-opus-5-5": {},
+            "claude-opus-5-6": {"output_config": {"effort": "low"}},
+            "claude-opus-5-5": {"output_config": {"effort": "low"}},
             "claude-fable-5-1": {},
         }
         for model, expected in cases.items():

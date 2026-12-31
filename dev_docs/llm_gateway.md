@@ -178,6 +178,7 @@ local 파일이 없거나 특정 key가 없으면 tracked default를 그대로 �
 }
 ```
 
+- `daily_budget_per_provider.claude`는 Claude 월간 API 크레딧(결제 주기마다 지급, 이월 없음)을 하루 단위로 나눠 쓰기 위한 상한이다. Writer(Fable)와 프록시를 거치는 스크립트의 Claude 호출도 같은 상한에 합산된다. 상한에 닿으면 Telegram chat/task의 Claude 턴은 실패하지 않고 DeepSeek로 넘어간다([Provider 구조](llm_provider_architecture.md#provider-paths)). 그 밖의 Claude 호출부는 거부를 그대로 받는다.
 - 예산 체크는 `llm_audit_log`의 당일 SUM(cost_usd) (60초 캐시). 이벤트 루프 스레드에서는 조회를 기다리지 않는다: 오래된 캐시(첫 채움 전에는 미확인=fail-open)를 쓰고 백그라운드 스레드가 갱신한다(2026-11-12). 프록시의 정책 판정도 같은 함수를 쓴다.
 - **DB 조회 실패 시 fail-open** — 봇 가용성이 enforcement보다 우선.
 - 롤아웃은 툴 게이트웨이와 동일: shadow로 데이터를 쌓고, would_deny가 오탐 없음이

@@ -51,3 +51,35 @@ class TestDeepseekFailoverModel(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestClaudeSpendStops(unittest.TestCase):
+    def setUp(self):
+        import llm.provider_failover as pf
+        self.pf = pf
+        pf._claude_paused_until = 0.0
+        self.addCleanup(setattr, pf, "_claude_paused_until", 0.0)
+
+    def test_daily_cap_and_empty_balance_are_spend_stops(self):
+        pf = self.pf
+        self.assertTrue(pf.is_claude_spend_stop(RuntimeError(
+            "LLM call denied: daily claude budget $6.50 exhausted ($6.71)")))
+        self.assertFalse(pf.is_claude_spend_stop(RuntimeError(
+            "LLM call denied: daily budget $100.00 exhausted ($100.20)")))
+        self.assertFalse(pf.is_claude_spend_stop(ValueError("tool_choice not supported")))
+        self.assertIsNone(self._reason(None))
+        self.assertTrue(pf.is_claude_spend_stop(RuntimeError(
+            "Your credit balance is too low to access the Anthropic API.")))
+        # An empty balance keeps later turns off Claude without another call.
+        self.assertEqual(self._reason(None), "Claude API credits exhausted")
+
+    def test_turn_start_follows_the_claude_cap_only(self):
+        self.assertIn("claude budget", self._reason(
+            "daily claude budget $6.50 exhausted ($6.50)"))
+        self.assertIsNone(self._reason("daily budget $100.00 exhausted ($100.00)"))
+        self.assertIsNone(self._reason(
+            "daily claude budget $6.50 exhausted ($6.50)", enforce=False))
+
+    def _reason(self, policy_reason, enforce=True):
+        with patch("llm.gateway.evaluate_policy", return_value=(policy_reason, enforce)):
+            return self.pf.claude_stop_reason("claude-opus-5-6")

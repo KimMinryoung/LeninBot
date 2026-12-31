@@ -314,3 +314,42 @@ class TestEmptyToolInputLog(unittest.TestCase):
             _log_empty_tool_input("m", tools, 1, self.response(
                 {"type": "tool_use", "id": "t2", "name": "list_pages", "input": {}},
                 {"type": "tool_use", "id": "t3", "name": "submit", "input": {"changes": {}}}), "round")
+
+
+class TestThinkingBindingAfterCompaction(unittest.TestCase):
+    def _adapter(self, model, thinking=None):
+        from llm.claude_loop import _ClaudeProtocolAdapter
+        return _ClaudeProtocolAdapter(
+            client=None, model=model, tools=[], tool_handlers={},
+            system_prompt="s", max_tokens=1024, max_input_tokens=None,
+            recover_input_via_tools=False, on_progress=None, log_event=None,
+            thinking=thinking, output_config=None, provider_idle_timeout_sec=None,
+        )
+
+    def test_untouched_history_sends_nothing_extra(self):
+        kwargs = {}
+        self._adapter("claude-opus-5-6")._bind_thinking(kwargs)
+        self.assertEqual(kwargs, {})
+
+    def test_rewritten_history_asks_to_drop_failing_blocks(self):
+        adapter = self._adapter("claude-opus-5-6")
+        adapter.history_rewritten = True
+        kwargs = {"extra_headers": {"anthropic-beta": "other-beta"}}
+        adapter._bind_thinking(kwargs)
+        self.assertEqual(kwargs["thinking"], {
+            "type": "adaptive",
+            "block_binding": {"prefix_mismatch_behavior": "drop_block"}})
+        self.assertEqual(kwargs["extra_headers"]["anthropic-beta"],
+                         "other-beta,thinking-binding-controls-2026-08-01")
+
+    def test_not_sent_with_thinking_off_or_to_other_providers(self):
+        for model, thinking in (
+            ("claude-sonnet-5-5", {"type": "between_tools"}),
+            ("deepseek-flash", {"type": "enabled"}),
+        ):
+            with self.subTest(model=model):
+                adapter = self._adapter(model, thinking)
+                adapter.history_rewritten = True
+                kwargs = {"thinking": thinking}
+                adapter._bind_thinking(kwargs)
+                self.assertEqual(kwargs, {"thinking": thinking})

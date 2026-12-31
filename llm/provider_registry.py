@@ -10,7 +10,7 @@ from datetime import date, datetime, timezone
 CLAUDE_MODEL_ALIASES = {
     "haiku": ("claude-haiku-5-5", "claude-haiku-5-5"),
     "sonnet": ("claude-sonnet-5-5", "claude-sonnet-5-5"),
-    "opus": ("claude-opus-5-5", "claude-opus-5-5"),
+    "opus": ("claude-opus-5-6", "claude-opus-5-6"),
 }
 
 OPENAI_MODEL_MAP = {
@@ -39,7 +39,7 @@ CHAT_PROVIDERS = ("claude", "openai", "deepseek", "kimi", "local")
 # These IDs are pinned by the providers; update this catalog at each release.
 CURRENT_TEXT_MODELS = {
     "claude": {
-        "frontier": "claude-fable-5-1", "high": "claude-opus-5-5",
+        "frontier": "claude-fable-5-1", "high": "claude-opus-5-6",
         "medium": "claude-sonnet-5-5", "low": "claude-haiku-5-5",
     },
     "openai": {
@@ -141,12 +141,18 @@ class ModelCaps:
     responses_loop: the GPT-6 tool loop goes through the Responses API.
     reasoning_none: OpenAI reasoning accepts "none"/"minimal".
     chat_tools: OpenAI Chat Completions accepts function calls.
+    preserved_thinking: Claude checks replayed thinking blocks against the
+      history they were produced in; a rewritten history needs drop_block.
+    loop_effort: effort agent loops state on a Claude model that cannot turn
+      thinking off (its API default, named so a default change cannot move us).
     """
     thinking_off: dict | None = None
     thinking_off_max_effort: str | None = None
     responses_loop: bool = False
     reasoning_none: bool = True
     chat_tools: bool = True
+    preserved_thinking: bool = False
+    loop_effort: str | None = None
 
 
 _DISABLED = {"type": "disabled"}
@@ -154,11 +160,14 @@ _DISABLED = {"type": "disabled"}
 # Add a row with each new model; tests/test_llm_gateway.py checks that every
 # CURRENT_TEXT_MODELS entry has a row, a price, and a display name.
 MODEL_CAPABILITIES: dict[str, ModelCaps] = {
-    "claude-fable-5-1": ModelCaps(),
-    "claude-opus-5-5": ModelCaps(),
+    "claude-fable-5-1": ModelCaps(preserved_thinking=True),
+    "claude-opus-5-6": ModelCaps(preserved_thinking=True, loop_effort="medium"),
+    "claude-opus-5-5": ModelCaps(preserved_thinking=True, loop_effort="medium"),
     "claude-sonnet-5-5": ModelCaps(
-        thinking_off={"type": "between_tools"}, thinking_off_max_effort="high"),
-    "claude-haiku-5-5": ModelCaps(thinking_off=_DISABLED, thinking_off_max_effort="high"),
+        thinking_off={"type": "between_tools"}, thinking_off_max_effort="high",
+        preserved_thinking=True),
+    "claude-haiku-5-5": ModelCaps(
+        thinking_off=_DISABLED, thinking_off_max_effort="high", preserved_thinking=True),
     "claude-fable-5": ModelCaps(),
     "claude-opus-5": ModelCaps(thinking_off=_DISABLED, thinking_off_max_effort="high"),
     "claude-sonnet-5": ModelCaps(thinking_off=_DISABLED),
@@ -210,6 +219,12 @@ def claude_thinking_off(model: str) -> dict | None:
     return dict(off) if off else None
 
 
+def claude_always_thinks(model: str) -> bool:
+    """A registered Claude model with no off switch; effort is its only control."""
+    value = str(model or "")
+    return value.startswith("claude-") and model_caps(value).thinking_off is None
+
+
 def claude_thinking_off_allowed(model: str, effort: str | None) -> bool:
     """Whether thinking_off is accepted at this effort level."""
     limit = model_caps(model).thinking_off_max_effort
@@ -231,6 +246,7 @@ def resolve_deepseek_model(model: str | None = None) -> str:
 MODEL_DISPLAY_NAMES = {
     "claude-fable-5-1": "Claude Fable 5.1",
     "gemini-3.8-flash": "Gemini 3.8 Flash",
+    "claude-opus-5-6": "Claude Opus 5.6",
     "claude-opus-5-5": "Claude Opus 5.5",
     "gpt-6-astra": "GPT-6 Astra",
     "gpt-6.1-sol": "GPT-6.1 Sol",
@@ -492,6 +508,7 @@ def anthropic_pricing_table(
     return {
         "claude-fable-5-1": _anthropic_row(10.00, 50.00, 0.25),
         "claude-fable-5": _anthropic_row(10.00, 50.00, 1.00),
+        "claude-opus-5-6": _anthropic_row(4.00, 20.00, 0.20),
         "claude-opus-5-5": _anthropic_row(4.00, 20.00, 0.20),
         "claude-opus-5": _anthropic_row(5.00, 25.00, 0.50),
         "claude-sonnet-5-5": _anthropic_row(2.00, 10.00, 0.20),

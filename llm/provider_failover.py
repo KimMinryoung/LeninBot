@@ -18,6 +18,7 @@ claude_loop는 transient 오류를 이미 3회 재시도한다. 여기까지 예
 from __future__ import annotations
 
 import logging
+import time
 
 # 같은 판정을 두 벌 유지하면 어긋난다 — 두 루프가 공유하는 술어를 그대로
 # 재사용한다 (429/5xx/타임아웃/커넥션 계열).
@@ -45,6 +46,41 @@ async def resolve_deepseek_failover_model(runtime_kind: str, openai_client) -> s
         return None
 
 
+# ── Claude → DeepSeek when Claude cannot be paid for ─────────────────
+# Claude runs on monthly API credits that expire unused, behind a daily
+# gateway cap (config/llm_gateway.local.json, daily_budget_per_provider.claude).
+# When the cap is spent or the credits run out, turns go to DeepSeek rather
+# than fail. The cap resets at 00:00 UTC; a credit refusal pauses Claude in
+# this process for an hour, since Anthropic has no balance endpoint to poll.
+CLAUDE_CREDIT_PAUSE_SEC = 3600.0
+_claude_paused_until = 0.0
+
+
+def claude_stop_reason(model: str | None) -> str | None:
+    """Why this turn should not start on Claude, or None when it may."""
+    if time.monotonic() < _claude_paused_until:
+        return "Claude API credits exhausted"
+    from llm.gateway import evaluate_policy
+    reason, enforce = evaluate_policy(provider="claude", model=model)
+    if enforce and reason and "claude budget" in reason:
+        return reason
+    return None
+
+
+def is_claude_spend_stop(exc: Exception) -> bool:
+    """A Claude call refused for money: the daily cap or an empty balance."""
+    global _claude_paused_until
+    text = str(exc).lower()
+    if "credit balance is too low" in text:
+        _claude_paused_until = time.monotonic() + CLAUDE_CREDIT_PAUSE_SEC
+        return True
+    return "daily claude budget" in text
+
+
+def is_claude_failover_error(exc: Exception) -> bool:
+    return is_claude_spend_stop(exc) or is_transient_provider_error(exc)
+
+
 # Share of the turn budget a failover retry always gets, so a turn costs at
 # most (1 + ratio) × budget instead of 2 × budget.
 FALLBACK_BUDGET_FLOOR_RATIO = 0.25
@@ -59,6 +95,7 @@ async def run_with_provider_failover(
     budget_tracker: dict | None = None,
     on_progress=None,
     budget_usd: float | None = None,
+    should_failover=None,
 ):
     """primary()를 돌리고, 공급자 장애면 fallback()으로 턴을 다시 돈다.
 
@@ -72,7 +109,7 @@ async def run_with_provider_failover(
     try:
         return await primary()
     except Exception as err:
-        if fallback is None or not is_transient_provider_error(err):
+        if fallback is None or not (should_failover or is_transient_provider_error)(err):
             raise
 
         # 실패한 1차 실행이 이미 쓴 비용. budget_tracker는 라운드마다

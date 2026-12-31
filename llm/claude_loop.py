@@ -30,13 +30,15 @@ from llm.tool_loop_common import (
     provider_status_code as _provider_status_code,
 )
 from tool_gateway.dispatcher import execute_tool, execute_tools_batch
-from llm.provider_registry import anthropic_pricing_row, anthropic_pricing_table
+from llm.provider_registry import anthropic_pricing_row, anthropic_pricing_table, model_caps
 from llm.instrumented_clients import with_audit_owner
 from llm.context_compaction import compact_anthropic_messages
 
 logger = logging.getLogger(__name__)
 
 _REPLAY_ONLY_BLOCK_TYPES = {"thinking", "redacted_thinking"}
+# https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks
+_THINKING_BINDING_BETA = "thinking-binding-controls-2026-08-01"
 
 
 # ── Cache TTL ────────────────────────────────────────────────────────
@@ -425,6 +427,8 @@ class _ClaudeProtocolAdapter:
         self.provider_idle_timeout_sec = provider_idle_timeout_sec
         self.tool_execution_cache: dict[str, tuple[str, bool]] = {}
         self.state = None
+        # Set once compaction rewrites an earlier message; see _bind_thinking.
+        self.history_rewritten = False
 
         # Prompt caching: mark system prompt and tools as cacheable with the
         # 1-hour TTL tier (see _CACHE_CONTROL_1H rationale above). Most callers
@@ -492,7 +496,7 @@ class _ClaudeProtocolAdapter:
                 fits.raw = raw
                 return estimate <= ceiling, estimate
 
-            messages = kwargs.get("messages", [])
+            messages = sent_messages = kwargs.get("messages", [])
             if self.recover_input_via_tools:
                 # Staged compaction (llm/context_compaction.py): replay stubs for
                 # replay-safe reads, excerpts for other old results, then a
@@ -505,6 +509,8 @@ class _ClaudeProtocolAdapter:
                 # user-side blocks and drops whole rounds, so the mark count can
                 # only shrink and never exceeds the request's slot budget.
                 kwargs["messages"] = messages
+                if messages is not sent_messages:
+                    self.history_rewritten = True
             fit, estimated_input = fits(messages)
             if not fit:
                 raise ValueError(
@@ -516,10 +522,36 @@ class _ClaudeProtocolAdapter:
             kwargs["thinking"] = self.thinking
         if self.output_config is not None:
             kwargs["output_config"] = self.output_config
+        self._bind_thinking(kwargs)
         kwargs = with_audit_owner(self.client, kwargs, "loop")
         response = await self._send(kwargs)
         self.token_calibrator.observe(usage_input_tokens(getattr(response, "usage", None)))
         return response
+
+    def _bind_thinking(self, kwargs: dict) -> None:
+        """Ask the API to drop thinking blocks that compaction invalidated.
+
+        Claude models with preserved thinking check each replayed thinking
+        block against the history it was produced in. Staged compaction
+        rewrites earlier messages, so the blocks after the rewrite fail that
+        check: a 400 on Opus 5.6, stale reasoning on the 5.5 models. From the
+        first rewrite to the end of this call the request carries drop_block,
+        which removes only the failing blocks. Untouched histories send
+        nothing extra. The setting is rejected while thinking is off.
+        """
+        if not self.history_rewritten or not model_caps(self.model).preserved_thinking:
+            return
+        thinking = kwargs.get("thinking") or {"type": "adaptive"}
+        if thinking.get("type") != "adaptive":
+            return
+        kwargs["thinking"] = {
+            **thinking, "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
+        headers = dict(kwargs.get("extra_headers") or {})
+        betas = [b for b in str(headers.get("anthropic-beta") or "").split(",") if b.strip()]
+        if _THINKING_BINDING_BETA not in betas:
+            betas.append(_THINKING_BINDING_BETA)
+        headers["anthropic-beta"] = ",".join(betas)
+        kwargs["extra_headers"] = headers
 
     async def _send(self, kwargs):
         if self.on_progress is None:

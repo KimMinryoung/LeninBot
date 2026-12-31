@@ -89,9 +89,15 @@ def resolve_inference_extra(
         if mode == "thinking":
             return {"thinking": {"type": "adaptive"}}
         if mode in {"tool_loop", "disabled"} and model:
-            from llm.provider_registry import claude_thinking_off
+            from llm.provider_registry import claude_thinking_off, model_caps
             off = claude_thinking_off(model)
-            return {"thinking": off} if off else {}
+            if off:
+                return {"thinking": off}
+            # Opus 5.5/5.6 always think; effort is the only control, and
+            # `disabled` asks for the least thinking the model offers.
+            effort = model_caps(model).loop_effort
+            if effort:
+                return {"output_config": {"effort": "low" if mode == "disabled" else effort}}
         return {}
 
     if provider == "openai":

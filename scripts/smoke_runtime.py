@@ -252,7 +252,7 @@ def _assert_provider_registry_and_recovery_policy() -> None:
     )
     from llm.openai_tool_loop import _is_tool_protocol_error, _is_transient_transport_error
 
-    assert bot_config._MODEL_ALIAS_MAP["opus"] == ("claude-opus-5-5", "claude-opus-5-5")
+    assert bot_config._MODEL_ALIAS_MAP["opus"] == ("claude-opus-5-6", "claude-opus-5-6")
     assert bot_config._OPENAI_MODEL_MAP == {
         "gpt6": "gpt-6.1-sol",
         "gpt6luna": "gpt-6-luna",
@@ -400,7 +400,8 @@ def _assert_inference_reasoning_policy() -> None:
     assert resolve_inference_extra(disabled, "claude") == {}
     assert resolve_inference_extra(disabled, "claude", "claude-sonnet-5-5") == {
         "thinking": {"type": "between_tools"}}
-    assert resolve_inference_extra(disabled, "claude", "claude-opus-5-5") == {}
+    assert resolve_inference_extra(disabled, "claude", "claude-opus-5-6") == {
+        "output_config": {"effort": "low"}}
     assert resolve_inference_extra(thinking, "openai")["extra_body"] == {
         "reasoning_effort": "high",
     }

@@ -11,6 +11,9 @@ import os
 from dataclasses import dataclass
 
 
+CLAUDE_MIN_OUTPUT_TOKENS = 16384
+
+
 @dataclass(frozen=True)
 class RuntimeProfile:
     kind: str
@@ -97,6 +100,10 @@ def runtime_limits(kind: str, provider: str) -> tuple[int, int, float]:
     # the reasoning phase off before a user-facing answer is produced.
     if provider == "kimi":
         default_tokens = max(default_tokens, _KIMI_MIN_OUTPUT_TOKENS)
+    # Current Claude models think on every request, and thinking counts
+    # toward max_tokens even though its text is not returned.
+    if provider == "claude":
+        default_tokens = max(default_tokens, CLAUDE_MIN_OUTPUT_TOKENS)
 
     return default_rounds, default_tokens, default_budget
 

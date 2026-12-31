@@ -469,7 +469,12 @@ async def _dispatch_chat_provider(
         with caller_scope(gw_ctx):
             return await _chat_coro
 
-    if effective_provider == "deepseek" and deepseek_tool_available():
+    async def _deepseek_turn(model_id: str, budget_usd: float | None = None):
+        """One DeepSeek turn with its OpenAI failover; caller holds the scope."""
+        turn_kwargs = {
+            **loop_kwargs,
+            "budget_usd": budget_usd if budget_usd is not None else loop_kwargs.get("budget_usd"),
+        }
         deepseek_thinking = deepseek_thinking_override or resolve_inference_extra(
             call_inference_policy, "deepseek"
         )
@@ -480,8 +485,8 @@ async def _dispatch_chat_provider(
             return deepseek_chat(
                 messages,
                 client=deepseek_client,
-                model=profile.model_id,
-                **loop_kwargs,
+                model=model_id,
+                **turn_kwargs,
                 **deepseek_options,
             )
 
@@ -494,20 +499,23 @@ async def _dispatch_chat_provider(
                 messages,
                 client=_openai_client,
                 model=failover_model,
-                **{**loop_kwargs, "budget_usd": budget_usd if budget_usd is not None else loop_kwargs.get("budget_usd")},
+                **{**turn_kwargs, "budget_usd": budget_usd if budget_usd is not None else turn_kwargs.get("budget_usd")},
                 provider_label="openai:failover",
             )
 
+        return await run_with_provider_failover(
+            _deepseek_primary,
+            _terra_failover if failover_model else None,
+            primary_label="deepseek",
+            fallback_label=failover_model or "openai",
+            budget_tracker=budget_tracker,
+            on_progress=on_progress,
+            budget_usd=turn_kwargs.get("budget_usd"),
+        )
+
+    if effective_provider == "deepseek" and deepseek_tool_available():
         with caller_scope(gw_ctx):
-            return await run_with_provider_failover(
-                _deepseek_primary,
-                _terra_failover if failover_model else None,
-                primary_label="deepseek",
-                fallback_label=failover_model or "openai",
-                budget_tracker=budget_tracker,
-                on_progress=on_progress,
-                budget_usd=loop_kwargs.get("budget_usd"),
-            )
+            return await _deepseek_turn(profile.model_id)
 
     if effective_provider in ("openai", "deepseek", "kimi"):
         missing = {
@@ -524,15 +532,39 @@ async def _dispatch_chat_provider(
     claude_inference = resolve_inference_extra(
         call_inference_policy, "claude", profile.model_id,
     )
-    _chat_coro = claude_chat(
-        messages,
-        client=_claude,
-        model=profile.model_id,
-        **loop_kwargs,
-        thinking=claude_inference.get("thinking"),
+    def _claude_turn():
+        return claude_chat(
+            messages,
+            client=_claude,
+            model=profile.model_id,
+            **loop_kwargs,
+            thinking=claude_inference.get("thinking"),
+        output_config=claude_inference.get("output_config"),
     )
+
+    # Claude is paid from monthly credits behind a daily cap. A turn that
+    # cannot be paid for, or that Claude cannot serve, runs on DeepSeek.
+    if not deepseek_tool_available():
+        with caller_scope(gw_ctx):
+            return await _claude_turn()
+    from llm.provider_failover import claude_stop_reason, is_claude_failover_error
+    from bot_config import _resolve_deepseek_model
+    deepseek_model = _resolve_deepseek_model("deepseek_flash")
     with caller_scope(gw_ctx):
-        return await _chat_coro
+        stop = claude_stop_reason(profile.model_id)
+        if stop:
+            logger.warning("Claude turn routed to %s: %s", deepseek_model, stop)
+            return await _deepseek_turn(deepseek_model)
+        return await run_with_provider_failover(
+            _claude_turn,
+            lambda budget_usd=None: _deepseek_turn(deepseek_model, budget_usd),
+            primary_label="claude",
+            fallback_label=deepseek_model,
+            budget_tracker=budget_tracker,
+            on_progress=on_progress,
+            budget_usd=loop_kwargs.get("budget_usd"),
+            should_failover=is_claude_failover_error,
+        )
 
 
 async def chat_with_tools(
