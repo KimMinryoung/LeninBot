@@ -877,6 +877,20 @@ class TestLatestTierRouting(unittest.TestCase):
                     "openai", "v1/chat/completions", body)
                 self.assertEqual(error is not None, refused)
 
+    def test_proxy_passes_registered_gemini_image_models(self):
+        from llm_proxy.app import normalize_text_model_request
+
+        path, _, original, error = normalize_text_model_request(
+            "gemini", "v1beta/models/gemini-3.1-flash-image:generateContent", b'{}',
+        )
+        self.assertIsNone(error)
+        self.assertEqual(path, "v1beta/models/gemini-3.1-flash-image:generateContent")
+        self.assertEqual(original, "gemini-3.1-flash-image")
+        *_, error = normalize_text_model_request(
+            "gemini", "v1beta/models/gemini-9-unknown-image:generateContent", b'{}',
+        )
+        self.assertIsNotNone(error)
+
     def test_proxy_rewrites_body_before_policy_and_upstream(self):
         from llm_proxy.app import normalize_text_model_request, model_from_request
 

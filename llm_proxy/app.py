@@ -47,7 +47,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from ops import audit_sink
 from llm.gateway import evaluate_policy, load_policy, record_llm_call
 from llm.provider_registry import (
-    claude_thinking_off, claude_thinking_off_allowed, current_text_model, model_caps,
+    claude_thinking_off, claude_thinking_off_allowed, current_text_model, model_caps, GEMINI_IMAGE_MODELS,
     openai_reasoning_effort,
 )
 
@@ -248,6 +248,9 @@ def normalize_text_model_request(
         if not match:
             return path, body, None, None
         original = match.group("model")
+        if original in GEMINI_IMAGE_MODELS:
+            # Image generation: not a text tier, the model ID goes upstream as written.
+            return path, body, original, None
         current = current_text_model(provider, original)
         if current is None:
             return path, body, original, "unregistered Gemini text model; use tier:high|medium|low"

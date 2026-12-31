@@ -80,6 +80,13 @@ _PREVIOUS_TEXT_MODEL_TIERS = {
 }
 
 
+# Image-generation models share Gemini's generateContent path with text, so the
+# proxy's text gate sees them. These pass through unchanged (no tier, no rewrite).
+GEMINI_IMAGE_MODELS = frozenset({
+    "gemini-3.1-flash-image", "gemini-3.1-flash-lite-image", "gemini-3-pro-image",
+})
+
+
 def current_text_model(provider: str, selection: str) -> str | None:
     """Resolve a tier or known earlier text model to today's same-tier ID.
 
