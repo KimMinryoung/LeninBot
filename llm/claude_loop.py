@@ -849,8 +849,22 @@ class _ClaudeProtocolAdapter:
     def append_user_text(self, msgs, text):
         _append_user_text_message(msgs, text)
 
+    def _text_only_tools(self) -> dict:
+        """Request fields for a call that must answer in text.
+
+        Claude models with preserved thinking check `tools` against the
+        thinking blocks already in the conversation: leaving the tool list
+        out is an edit and returns 400 on Fable 5.2 and Opus/Sonnet 5.6.
+        `tool_choice` is not part of that check, so those models get the
+        unchanged list with tool use switched off. Other models and
+        Anthropic-compatible providers keep the request without tools.
+        """
+        if self.cached_tools and model_caps(self.model).preserved_thinking:
+            return {"tools": self.cached_tools, "tool_choice": {"type": "none"}}
+        return {}
+
     async def call_final(self, msgs, final_tools, limit_reason):
-        self._fit_history(msgs, final_tools)
+        self._fit_history(msgs, final_tools or self._text_only_tools().get("tools"))
         create_kwargs = {
             "model": self.model,
             "max_tokens": self.max_tokens,
@@ -859,6 +873,8 @@ class _ClaudeProtocolAdapter:
         }
         if final_tools:
             create_kwargs["tools"] = final_tools
+        else:
+            create_kwargs.update(self._text_only_tools())
         return await self._call(**create_kwargs)
 
     def parse_final(self, final, final_tool_names):
@@ -943,12 +959,13 @@ class _ClaudeProtocolAdapter:
     async def call_followup(self, msgs):
         # Cap output at 2K — closing remarks after a finalization tool don't
         # need the orchestrator's full max_tokens (typically 16K).
-        self._fit_history(msgs, None)
+        self._fit_history(msgs, self._text_only_tools().get("tools"))
         return await self._call(
             model=self.model,
             max_tokens=min(self.max_tokens, 2048),
             system=self.cached_system,
-            messages=_with_message_cache_breakpoint(msgs, self.message_cache_marks),  # no tools — force text
+            messages=_with_message_cache_breakpoint(msgs, self.message_cache_marks),
+            **self._text_only_tools(),  # force text
         )
 
     def extract_text_parts(self, response):

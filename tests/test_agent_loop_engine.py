@@ -157,7 +157,9 @@ class TestClaudeFinalizationTools(unittest.TestCase):
         self.assertEqual(client.calls[1]["tools"], client.calls[0]["tools"])
         self.assertIn("save_diary", str(client.calls[1]["messages"][-1]))
         # Followup is tool-less and output-capped.
-        self.assertNotIn("tools", client.calls[2])
+        # Sonnet 5.6 checks tools against earlier thinking: same list, tool use off.
+        self.assertEqual(client.calls[2]["tools"], client.calls[1]["tools"])
+        self.assertEqual(client.calls[2]["tool_choice"], {"type": "none"})
         self.assertEqual(client.calls[2]["max_tokens"], 2048)
         self.assertIn("일기 저장을 마쳤다", result)
 

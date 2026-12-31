@@ -276,7 +276,9 @@ class TestBudgetExhaustion(unittest.TestCase):
         self.assertTrue(tracker["was_interrupted"])
         # Forced-final call: no tools, and the injected [SYSTEM] limit message
         final_kwargs = client.calls[1]
-        self.assertNotIn("tools", final_kwargs)
+        # Sonnet 5.6 checks tools against earlier thinking: same list, tool use off.
+        self.assertEqual(final_kwargs["tool_choice"], {"type": "none"})
+        self.assertEqual([t["name"] for t in final_kwargs["tools"]], ["echo"])
         joined = str(final_kwargs["messages"])
         self.assertIn("[SYSTEM] 예산 소진", joined)
 

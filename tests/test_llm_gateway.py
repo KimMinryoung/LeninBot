@@ -778,7 +778,9 @@ class TestLatestTierRouting(unittest.TestCase):
             ("anthropic", "claude-opus-5-5", "claude-opus-5-6"),
             ("anthropic", "claude-opus-4-8", "claude-opus-5-6"),
             ("anthropic", "tier:high", "claude-opus-5-6"),
-            ("anthropic", "claude-fable-5", "claude-fable-5-1"),
+            ("anthropic", "claude-fable-5", "claude-fable-5-2"),
+            ("anthropic", "claude-fable-5-1", "claude-fable-5-2"),
+            ("anthropic", "tier:frontier", "claude-fable-5-2"),
             ("anthropic", "claude-haiku-4-5-20251001", "claude-haiku-5-5"),
             ("anthropic", "claude-haiku-4-5", "claude-haiku-5-5"),
             ("anthropic", "tier:low", "claude-haiku-5-5"),
@@ -830,6 +832,7 @@ class TestLatestTierRouting(unittest.TestCase):
             "claude-haiku-5-5": {"thinking": {"type": "disabled"}},
             "claude-opus-5-6": {"output_config": {"effort": "low"}},
             "claude-opus-5-5": {"output_config": {"effort": "low"}},
+            "claude-fable-5-2": {},
             "claude-fable-5-1": {},
         }
         for model, expected in cases.items():

@@ -213,7 +213,7 @@ Returns session IDs, first/last timestamps, message count, and a first-message p
 
 ## Personal Writer Endpoints
 
-`/writer` is owned by `api_routes/writer.py` and served by the dedicated writer process (`novel-writer-api.service`, port 8001). `services/api.py` does not include writer routes. Through the public frontend, use `/writer`; the frontend requires the existing admin login and proxies `/api/proxy/writer` to the dedicated writer service with backend credentials injected server-side. Direct backend calls to the data and generation routes require `X-Writer-Key` or `X-Admin-Key`. This workspace is separate from `/chat`, `services/web_chat.py`, selectable personas, and `webchat_model`. It uses the `writer/` package, stores writer state in writer-specific PostgreSQL tables, and defaults to Anthropic Messages API with `model="claude-fable-5-1"` while also exposing configured DeepSeek writer model choices.
+`/writer` is owned by `api_routes/writer.py` and served by the dedicated writer process (`novel-writer-api.service`, port 8001). `services/api.py` does not include writer routes. Through the public frontend, use `/writer`; the frontend requires the existing admin login and proxies `/api/proxy/writer` to the dedicated writer service with backend credentials injected server-side. Direct backend calls to the data and generation routes require `X-Writer-Key` or `X-Admin-Key`. This workspace is separate from `/chat`, `services/web_chat.py`, selectable personas, and `webchat_model`. It uses the `writer/` package, stores writer state in writer-specific PostgreSQL tables, and defaults to Anthropic Messages API with `model="claude-fable-5-2"` while also exposing configured DeepSeek writer model choices.
 
 Apply the explicit migration before first use or after schema changes:
 
@@ -242,7 +242,7 @@ venv/bin/python scripts/schema_migrations.py --only writer-tables
 | `DELETE` | `/writer/projects/{project_id}/documents/{document_id}` | delete a background document |
 | `GET` | `/writer/projects/{project_id}/stream` | reattach SSE to a live background writer run (`no_active_run` when idle) |
 | `PUT` | `/writer/settings` | persist the admin's model choice (`{"model": "<choice key>"}`); returned as `selected_model` on the project list |
-| `POST` | `/writer/projects/{project_id}/messages` | stream a Claude Fable 5 answer as SSE |
+| `POST` | `/writer/projects/{project_id}/messages` | stream a Claude Fable 5.2 answer as SSE |
 
 Project request:
 
@@ -295,7 +295,7 @@ Background document request (`POST`/`PUT`):
 
 Documents are per-project reference material (worldbuilding, character sheets, outline, research) stored in `writer_documents`, unique by `(project_id, title)`; `POST` upserts by title. A document inventory (titles, kinds, sizes) is injected into the model's manuscript-context system block, and the model reads them with the `read_document`/`search_documents` tools and maintains them with `save_document`. Documents with kind `pinned` (up to 2, 6000 chars each) are injected in full every turn; the prompt instructs the model to maintain a pinned 'Story so far' synopsis so long-novel continuity does not require re-reading the manuscript.
 
-Model selection: the admin's choice persists server-side in `writer_settings` (`PUT /writer/settings`, loaded as `selected_model` on the project list) and is used when a message request omits `model`. Choices: `fable` (Claude Fable 5, adaptive thinking, effort high), `fable_fast` (effort low), `deepseek_pro`, `deepseek_flash`, and `kimi_k3` (Kimi K3 through Moonshot's Anthropic-compatible endpoint, default thinking). Conversation history sent to the model is budgeted to ~30k chars (newest first, minimum 8 messages).
+Model selection: the admin's choice persists server-side in `writer_settings` (`PUT /writer/settings`, loaded as `selected_model` on the project list) and is used when a message request omits `model`. Choices: `fable` (Claude Fable 5.2, adaptive thinking, effort high), `fable_fast` (effort low), `deepseek_pro`, `deepseek_flash`, and `kimi_k3` (Kimi K3 through Moonshot's Anthropic-compatible endpoint, default thinking). Conversation history sent to the model is budgeted to ~30k chars (newest first, minimum 8 messages).
 
 Message request:
 

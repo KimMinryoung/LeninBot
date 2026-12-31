@@ -88,7 +88,7 @@ def resolve_inference_extra(
         return {}
 
     if provider == "claude":
-        # Current Claude models (Fable 5.1, Opus/Sonnet/Haiku 5.5) reject
+        # Current Claude models (Fable 5.2, Opus/Sonnet 5.6, Haiku 5.5) reject
         # budget_tokens and think adaptively when the field is omitted.
         if mode == "thinking":
             return {"thinking": {"type": "adaptive"}}

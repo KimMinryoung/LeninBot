@@ -39,7 +39,7 @@ CHAT_PROVIDERS = ("claude", "openai", "deepseek", "kimi", "local")
 # These IDs are pinned by the providers; update this catalog at each release.
 CURRENT_TEXT_MODELS = {
     "claude": {
-        "frontier": "claude-fable-5-1", "high": "claude-opus-5-6",
+        "frontier": "claude-fable-5-2", "high": "claude-opus-5-6",
         "medium": "claude-sonnet-5-6", "low": "claude-haiku-5-5",
     },
     "openai": {
@@ -58,7 +58,7 @@ CURRENT_TEXT_MODELS = {
 
 _PREVIOUS_TEXT_MODEL_TIERS = {
     "claude": {
-        "claude-fable-5": "frontier", "claude-opus-5": "high",
+        "claude-fable-5-1": "frontier", "claude-fable-5": "frontier", "claude-opus-5": "high",
         "claude-sonnet-5": "medium",
         "claude-haiku-4-5": "low", "claude-haiku-4-5-20251001": "low",
         "claude-haiku-3-5-20241022": "low", "claude-3-5-haiku-20241022": "low",
@@ -167,6 +167,7 @@ _DISABLED = {"type": "disabled"}
 # Add a row with each new model; tests/test_llm_gateway.py checks that every
 # CURRENT_TEXT_MODELS entry has a row, a price, and a display name.
 MODEL_CAPABILITIES: dict[str, ModelCaps] = {
+    "claude-fable-5-2": ModelCaps(preserved_thinking=True),
     "claude-fable-5-1": ModelCaps(preserved_thinking=True),
     "claude-opus-5-6": ModelCaps(preserved_thinking=True, loop_effort="medium"),
     "claude-opus-5-5": ModelCaps(preserved_thinking=True, loop_effort="medium"),
@@ -252,6 +253,7 @@ def resolve_deepseek_model(model: str | None = None) -> str:
 
 
 MODEL_DISPLAY_NAMES = {
+    "claude-fable-5-2": "Claude Fable 5.2",
     "claude-fable-5-1": "Claude Fable 5.1",
     "gemini-3.8-flash": "Gemini 3.8 Flash",
     "claude-opus-5-6": "Claude Opus 5.6",
@@ -515,6 +517,7 @@ def anthropic_pricing_table(
         }
 
     return {
+        "claude-fable-5-2": _anthropic_row(8.00, 40.00, 0.20),
         "claude-fable-5-1": _anthropic_row(10.00, 50.00, 0.25),
         "claude-fable-5": _anthropic_row(10.00, 50.00, 1.00),
         "claude-opus-5-6": _anthropic_row(4.00, 20.00, 0.20),
